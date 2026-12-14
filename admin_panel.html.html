@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hola, Michael — Gestión | MAS Digital</title>
 
+  <!-- =================================================================== -->
+  <!-- 🔗 CONEXIÓN CON GOOGLE SHEETS (PEGA AQUÍ TU LINK DE APPS SCRIPT)    -->
+  <!-- =================================================================== -->
+  <script>
+    // 1. Pega aquí tu URL de Web App de Google Apps Script terminada en /exec
+    window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
+    // 2. Opcional: URL de tu chat en GitHub Pages (se detecta sola si ambos archivos están juntos)
+    window.BASE_CHAT_URL = "";
+  </script>
+
   <!-- Tipografía oficial MAS Digital: Montserrat + JetBrains Mono para datos tabulares -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -398,7 +408,7 @@
                   <th class="py-3 px-3">Dirección y GPS</th>
                   <th class="py-3 px-3 w-28">Monto</th>
                   <th class="py-3 px-3 w-28 text-center">Estado</th>
-                  <th class="py-3 px-3.5 w-36 text-right">Copiar</th>
+                  <th class="py-3 px-3.5 w-52 text-right">Grupo WhatsApp</th>
                 </tr>
               </thead>
               <tbody id="ordersTableBody" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
@@ -610,6 +620,48 @@
         <div class="flex items-center gap-2">
           <button type="button" onclick="closeShiftModal()" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100">Cancelar</button>
           <button type="button" onclick="saveShiftSelection()" class="btn-mas-primary px-5 py-2 text-xs">Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: VISTA PREVIA / EDICIÓN DE MENSAJE PARA GRUPO WHATSAPP        -->
+  <!-- =================================================================== -->
+  <div id="waMessageModal" class="hidden fixed inset-0 z-50 bg-navy/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-lineBrand fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-lineBrand">
+        <div>
+          <h3 class="text-[15px] font-extrabold text-navy">Mensaje para grupo WhatsApp</h3>
+          <p id="waModalSub" class="text-xs font-medium text-slateBrand mt-0.5">Revisa o agrega una nota antes de copiar.</p>
+        </div>
+        <button type="button" onclick="closeWaPreviewModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slateBrand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 mt-4">
+        <textarea id="waPreviewTextarea" rows="9"
+          class="w-full p-3.5 rounded-xl bg-slate-50 border border-lineBrand text-xs font-mono text-navy leading-relaxed focus:bg-white focus:border-masBlue focus:outline-none resize-none"></textarea>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10.5px] font-bold text-slateBrand mr-1">Agregar nota rápida:</span>
+          <button type="button" onclick="appendQuickNote('💳 *Pago:* Yape / Plin cancelado')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-navy transition">Yapeado</button>
+          <button type="button" onclick="appendQuickNote('💵 *Pago:* Efectivo (llevar vuelto)')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-navy transition">Efectivo</button>
+          <button type="button" onclick="appendQuickNote('📞 *Nota:* Llamar al llegar')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-navy transition">Llamar al llegar</button>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-lineBrand">
+          <button type="button" onclick="closeWaPreviewModal()" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100">Cerrar</button>
+          <button type="button" onclick="copyWaPreviewText()" class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            <span>Copiar mensaje</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1582,12 +1634,23 @@
               </td>
               <td class="py-3 px-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="copyDeliveryText('${o.id}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-[11px] font-bold transition">
-                    Delivery
+                  <button type="button" onclick="copyDeliveryText('${o.id}', this)" title="Copiar mensaje completo para el grupo de WhatsApp"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                    </svg>
+                    <span>Copiar grupo</span>
                   </button>
-                  <button type="button" onclick="copyComanda('${o.id}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-[11px] font-bold transition">
+                  <button type="button" onclick="openWaPreviewModal('${o.id}')" title="Ver o editar texto antes de copiar"
+                    class="w-7 h-7 rounded-lg bg-white border border-lineBrand hover:border-navy text-slateBrand hover:text-navy inline-flex items-center justify-center transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                  <button type="button" onclick="copyComanda('${o.id}')" title="Copiar solo DNI, nombre y celular"
+                    class="px-2 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-[11px] font-bold transition">
                     DNI
                   </button>
                 </div>
@@ -1655,13 +1718,21 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
-              <button type="button" onclick="copyDeliveryText('${o.id}')"
-                class="px-3.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition">
-                Copiar para delivery
+              <button type="button" onclick="copyDeliveryText('${o.id}', this)"
+                class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                </svg>
+                <span>Copiar mensaje para grupo</span>
+              </button>
+              <button type="button" onclick="openWaPreviewModal('${o.id}')"
+                class="px-3 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-xs font-bold transition">
+                Ver / Editar texto
               </button>
               <button type="button" onclick="copyComanda('${o.id}')"
-                class="px-3.5 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-xs font-bold transition">
-                Copiar DNI + Nombre
+                class="px-3 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-slateBrand hover:text-navy text-xs font-bold transition">
+                Copiar DNI
               </button>
             </div>
           </article>
@@ -1693,24 +1764,70 @@
       showToast(cleanVal ? `Monto guardado: S/ ${cleanVal}` : "Monto limpiado");
     }
 
-    function copyDeliveryText(orderId) {
-      const o = orders.find(x => x.id === orderId);
-      if (!o) return;
+    function buildDeliveryMessage(o) {
       const store = stores.find(s => s.id === o.tiendaId);
       const nro = getOrderNumber(o);
       const lines = [
-        `🛵 *DELIVERY #${nro} — ${store ? store.nombre.toUpperCase() : "PEDIDO"}*`,
-        `👤 *Cliente:* ${o.nombre}`,
-        `📱 *Celular:* ${o.celular}`,
-        `🏠 *Dirección:* ${o.direccion}`,
+        `🛵 *DELIVERY #${nro} — ${store ? store.nombre.toUpperCase() : (o.tiendaNombre || "PEDIDO").toUpperCase()}*`,
+        `👤 *Cliente:* ${o.nombre || "-"}`,
+        `🪪 *DNI:* ${o.dni || "-"}`,
+        `📱 *Celular:* ${o.celular || "-"}`,
+        `🏠 *Dirección:* ${o.direccion || "-"}`,
         `👀 *Referencia:* ${o.referencia || "-"}`,
-        `📍 *GPS:* ${o.gps}`
+        `📍 *GPS:* ${o.gps || "Pendiente por WhatsApp"}`
       ];
       if (o.monto && Number(o.monto) > 0) {
         lines.push(`💰 *Monto:* S/ ${Number(o.monto).toFixed(2)}`);
       }
-      copyTextToClipboard(lines.join("\n"));
-      showToast("Copiado para grupo de delivery");
+      return lines.join("\n");
+    }
+
+    function copyDeliveryText(orderId, btnEl) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      copyTextToClipboard(buildDeliveryMessage(o));
+      showToast("Mensaje copiado listo para pegar en WhatsApp");
+
+      if (btnEl) {
+        const prevHtml = btnEl.innerHTML;
+        btnEl.innerHTML = `<span>¡Copiado!</span>`;
+        btnEl.classList.remove("bg-emerald-600", "hover:bg-emerald-700");
+        btnEl.classList.add("bg-navy");
+        setTimeout(() => {
+          btnEl.innerHTML = prevHtml;
+          btnEl.classList.remove("bg-navy");
+          btnEl.classList.add("bg-emerald-600", "hover:bg-emerald-700");
+        }, 1400);
+      }
+    }
+
+    function openWaPreviewModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const store = stores.find(s => s.id === o.tiendaId);
+      document.getElementById("waModalSub").textContent = `${o.nombre} · ${store ? store.nombre : (o.tiendaNombre || "")}`;
+      document.getElementById("waPreviewTextarea").value = buildDeliveryMessage(o);
+      document.getElementById("waMessageModal").classList.remove("hidden");
+    }
+
+    function closeWaPreviewModal() {
+      document.getElementById("waMessageModal").classList.add("hidden");
+    }
+
+    function appendQuickNote(noteLine) {
+      const ta = document.getElementById("waPreviewTextarea");
+      if (!ta) return;
+      const cur = ta.value.trimEnd();
+      ta.value = cur ? `${cur}\n${noteLine}` : noteLine;
+      ta.focus();
+    }
+
+    function copyWaPreviewText() {
+      const ta = document.getElementById("waPreviewTextarea");
+      if (!ta) return;
+      copyTextToClipboard(ta.value);
+      closeWaPreviewModal();
+      showToast("Mensaje copiado para el grupo de WhatsApp");
     }
 
     function copyComanda(orderId) {
@@ -1912,8 +2029,8 @@
       let saved = { appsScriptUrl: "", baseChatUrl: "" };
       try { saved = JSON.parse(localStorage.getItem("multitienda_global_cfg_v1")) || saved; } catch (e) {}
       return {
-        appsScriptUrl: HARDCODED_APPS_SCRIPT_URL || saved.appsScriptUrl || "",
-        baseChatUrl: HARDCODED_BASE_CHAT_URL || saved.baseChatUrl || ""
+        appsScriptUrl: (window.APPS_SCRIPT_URL || "").trim() || HARDCODED_APPS_SCRIPT_URL || saved.appsScriptUrl || "",
+        baseChatUrl: (window.BASE_CHAT_URL || "").trim() || HARDCODED_BASE_CHAT_URL || saved.baseChatUrl || ""
       };
     }
 
