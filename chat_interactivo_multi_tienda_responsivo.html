@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Delivery</title>
 
+  <!-- =================================================================== -->
+  <!-- 🔗 CONEXIÓN CON GOOGLE SHEETS (PEGA AQUÍ TU LINK DE APPS SCRIPT)    -->
+  <!-- =================================================================== -->
+  <script>
+    // Reemplaza las comillas vacías con tu URL de Web App terminada en /exec
+    // Ejemplo: "https://script.google.com/macros/s/AKfycbx.../exec"
+    window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
+  </script>
+
   <!-- Tipografía profesional: Montserrat (identidad del sistema) + Inter (lectura ágil en chat) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1149,7 +1158,12 @@
     // 8. UTILIDADES Y DATOS DE PRUEBA PARA DEMO DE DNI
     // =========================================================================
     function getAppsScriptUrl() {
+      if (window.APPS_SCRIPT_URL && window.APPS_SCRIPT_URL.trim()) {
+        return window.APPS_SCRIPT_URL.trim();
+      }
       if (HARDCODED_APPS_SCRIPT_URL) return HARDCODED_APPS_SCRIPT_URL;
+      const urlGs = new URLSearchParams(window.location.search).get("gs");
+      if (urlGs && urlGs.startsWith("http")) return urlGs.trim();
       try {
         const cfg = JSON.parse(localStorage.getItem("multitienda_global_cfg_v1"));
         return (cfg && cfg.appsScriptUrl) ? cfg.appsScriptUrl : "";
