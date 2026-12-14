@@ -9,8 +9,7 @@
   <!-- 🔗 CONEXIÓN CON GOOGLE SHEETS (PEGA AQUÍ TU LINK DE APPS SCRIPT)    -->
   <!-- =================================================================== -->
   <script>
-    // Reemplaza las comillas vacías con tu URL de Web App terminada en /exec
-    // Ejemplo: "https://script.google.com/macros/s/AKfycbx.../exec"
+    // Conectado a tu Web App de Google Apps Script
     window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
   </script>
 
@@ -303,9 +302,9 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURACIÓN (PEGA AQUÍ TU URL DE APPS SCRIPT AL DESPLEGAR EN GITHUB)
+    // 1. CONFIGURACIÓN (CONECTADO A TU GOOGLE APPS SCRIPT)
     // =========================================================================
-    const HARDCODED_APPS_SCRIPT_URL = ""; // Ej: "https://script.google.com/macros/s/.../exec"
+    const HARDCODED_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
 
     const DEFAULT_STORES = [
       {
@@ -401,6 +400,12 @@
     let draft = {};
     let activeMap = null;
     let activeMarker = null;
+    let activeAccuracyCircle = null;
+    let activeBaseLayers = null;
+    let activeMapMode = "calles";
+    let hasSelectedLocation = false;
+    let gpsWatchId = null;
+    let gpsWatchTimer = null;
     let mapInstanceId = 0;
 
     // =========================================================================
@@ -494,10 +499,13 @@
     // 3. FLUJO DE CHAT LIMPIO
     // =========================================================================
     function restartChat() {
+      stopGpsWatch();
       if (activeMap) {
         try { activeMap.remove(); } catch (e) {}
         activeMap = null;
         activeMarker = null;
+        activeAccuracyCircle = null;
+        activeBaseLayers = null;
       }
       document.getElementById("chatMessages").innerHTML = "";
       startChatFlow();
@@ -612,214 +620,261 @@
     }
 
     // =========================================================================
-    // 4. PROCESAMIENTO DE RESPUESTAS
+    // 4. MANEJO DE RESPUESTAS DEL CLIENTE Y BÚSQUEDA POR DNI
     // =========================================================================
     async function handleUserTextSubmit(e) {
       e.preventDefault();
       const input = document.getElementById("chatInput");
       const raw = input.value.trim();
-      if (!raw) return;
+      if (!raw || input.disabled) return;
 
-      // 1. DNI
       if (chatStep === "ask_dni") {
         const dni = raw.replace(/\D/g, "");
-        userSay(raw);
-        input.value = "";
         if (dni.length !== 8) {
-          return botSay("Ingresa un DNI válido de <b>8 dígitos</b> 🪪", 280);
+          showToast("El DNI debe tener 8 dígitos");
+          input.focus();
+          return;
         }
         draft.dni = dni;
+        userSay(dni);
         setInputState(false, "Buscando tus datos...");
-
-        const found = await lookupClientByDni(dni);
-        if (found) {
-          draft = { ...draft, ...found, dni };
-          chatStep = "confirm_existing";
-          setProgress(85);
-          await botSay(`¡Qué gusto verte de nuevo, <b>${escapeHtml(found.nombre.split(" ")[0])}</b>! 😊<br>Encontré todos tus datos registrados. ¿Confirmamos el envío aquí?`, 400);
-          showExistingCard(draft);
-        } else {
-          chatStep = "ask_nombre";
-          setProgress(32);
-          await botSay("¡Genial! Registremos tus datos en segundos ⚡<br>¿Cuál es tu <b>nombre completo</b>? 👤", 380);
-          setInputState(true, "Nombre y apellidos", "text", 80);
-        }
+        await lookupClientByDni(dni);
         return;
       }
 
-      // 2. NOMBRE
       if (chatStep === "ask_nombre") {
-        userSay(raw);
-        if (raw.length < 3) return botSay("Escribe tu nombre y apellido, por favor 👤", 260);
+        if (raw.length < 3) {
+          showToast("Escribe tu nombre y apellido completo");
+          return;
+        }
         draft.nombre = raw;
-        chatStep = "ask_celular";
-        setProgress(48);
+        userSay(raw);
         setInputState(false);
-        await botSay(`Perfecto, <b>${escapeHtml(raw.split(" ")[0])}</b> 👍 ¿Tu número de <b>celular</b>? 📱`, 360);
-        setInputState(true, "9 dígitos (ej. 999888777)", "numeric", 9);
+        chatStep = "ask_celular";
+        setProgress(42);
+        await botSay(`¡Perfecto, <b>${escapeHtml(raw.split(" ")[0])}</b>! 📱 ¿Cuál es tu número de <b>celular</b>? (9 dígitos)`, 320);
+        setInputState(true, "Ej. 987654321", "numeric", 9);
         return;
       }
 
-      // 3. CELULAR
       if (chatStep === "ask_celular") {
         const cel = raw.replace(/\D/g, "");
-        userSay(raw);
-        if (cel.length !== 9) return botSay("El celular debe tener <b>9 dígitos</b> 📱", 260);
+        if (cel.length !== 9) {
+          showToast("El celular debe tener 9 dígitos");
+          return;
+        }
         draft.celular = cel;
+        userSay(cel);
+        setInputState(false, "Selecciona tu ubicación GPS en el mapa...");
         chatStep = "ask_gps";
-        setProgress(64);
-        setInputState(false, "Marca tu punto en el mapa...");
-        await botSay("Ahora presiona el botón de <b>GPS</b> y ajusta el pin en tu puerta 📍", 360);
+        setProgress(58);
+        await botSay("Ahora necesitamos tu <b>ubicación GPS exacta</b> (obligatoria para el delivery) 📍", 320);
         showMapWidget();
         return;
       }
 
-      // 4. DIRECCIÓN
       if (chatStep === "ask_direccion") {
-        userSay(raw);
-        if (raw.length < 4) return botSay("Escribe tu calle/avenida y número 🏠", 260);
+        if (raw.length < 4) {
+          showToast("Escribe tu dirección exacta");
+          return;
+        }
         draft.direccion = raw;
-        chatStep = "ask_referencia";
-        setProgress(86);
+        userSay(raw);
         setInputState(false);
-        await botSay("Por último, una <b>referencia</b> (color de casa, pisos, frente a...) 👀", 360);
-        setInputState(true, "Ej. Casa 2 pisos crema, portón negro", "text", 150);
+        chatStep = "ask_referencia";
+        setProgress(88);
+        await botSay("Por último, dame una <b>referencia</b> (color de casa, pisos, frente a...) 👀", 320);
+        setInputState(true, "Ej. Casa 2 pisos crema, frente al parque", "text", 180);
         return;
       }
 
-      // 5. REFERENCIA -> RESUMEN FINAL
       if (chatStep === "ask_referencia") {
-        userSay(raw);
-        if (raw.length < 3) return botSay("Indícame una breve referencia 👀", 260);
+        if (raw.length < 3) {
+          showToast("Agrega una referencia breve");
+          return;
+        }
         draft.referencia = raw;
-        chatStep = "done";
+        userSay(raw);
+        setInputState(false, "Revisa y envía tu pedido");
+        chatStep = "summary";
         setProgress(100);
-        setInputState(false, "Listo ✅");
-        await botSay("¡Todo listo! ✅ Revisa y envía tus datos por WhatsApp:", 340);
+        await botSay("¡Listo! Revisa tus datos y toca <b>Enviar datos por WhatsApp</b> ✅", 300);
         showSummaryCard();
       }
     }
 
-    // =========================================================================
-    // 5. BÚSQUEDA POR DNI (GOOGLE SHEETS + LOCAL) Y TARJETA DE CONFIRMACIÓN
-    // =========================================================================
     async function lookupClientByDni(dni) {
-      // 1. Buscar primero en Google Sheets (si está conectado) para obtener el registro más reciente
+      let foundClient = null;
+
+      // 1. Buscar primero en Google Sheets (en la hoja exclusiva de esta tienda)
       if (appsScriptUrl) {
         try {
           const sep = appsScriptUrl.includes("?") ? "&" : "?";
           const url = `${appsScriptUrl}${sep}action=lookup&tienda=${encodeURIComponent(currentStore.id)}&dni=${encodeURIComponent(dni)}`;
           const res = await fetch(url);
           const data = await res.json();
-          if (data && data.found && data.client) return data.client;
-        } catch (e) {}
+          if (data && data.found && data.client) {
+            foundClient = data.client;
+          }
+        } catch (err) {}
       }
 
-      // 2. Buscar en historial local de esta tienda
-      const localMatch = orders.find(o => o.tiendaId === currentStore.id && String(o.dni).trim() === dni);
-      if (localMatch) {
-        return {
-          nombre: localMatch.nombre,
-          dni: localMatch.dni,
-          celular: localMatch.celular,
-          direccion: localMatch.direccion,
-          referencia: localMatch.referencia || "",
-          gps: localMatch.gps || ""
+      // 2. Respaldo en memoria local si no hubo respuesta en la nube
+      if (!foundClient) {
+        const localMatch = orders.find(o => o.dni === dni && o.tiendaId === currentStore.id);
+        if (localMatch) foundClient = localMatch;
+      }
+
+      if (foundClient) {
+        draft = {
+          dni: dni,
+          nombre: foundClient.nombre || "",
+          celular: foundClient.celular || "",
+          direccion: foundClient.direccion || "",
+          referencia: foundClient.referencia || "",
+          gps: foundClient.gps || "",
+          lat: null,
+          lng: null
         };
+        setProgress(72);
+        await botSay(`¡Qué gusto verte de nuevo, <b>${escapeHtml(draft.nombre.split(" ")[0])}</b>! 😊 Encontramos tus datos:`, 340);
+        showReturningClientCard();
+      } else {
+        chatStep = "ask_nombre";
+        setProgress(28);
+        await botSay("¡Bienvenido! Como es tu primer registro aquí, te pediré unos datos rápidos 🙌", 300);
+        await botSay("¿Cuál es tu <b>nombre completo</b>?", 320);
+        setInputState(true, "Ej. Juan Pérez Quispe", "text", 90);
       }
-
-      return null;
     }
 
-    function showExistingCard(c) {
-      const cardId = "ex_" + Date.now();
-      const hasGps = c.gps && c.gps.startsWith("http");
+    // =========================================================================
+    // 5. TARJETA DE CONFIRMACIÓN PARA CLIENTE REGISTRADO
+    // =========================================================================
+    function showReturningClientCard() {
+      const cid = "ret_" + Date.now();
+      const hasValidGps = Boolean(draft.gps && draft.gps.startsWith("http"));
       appendWidget(`
-        <div id="${cardId}" class="max-w-[96%] bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <div id="${cid}" class="max-w-[96%] bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <div class="px-4 py-2.5 border-b border-gray-100 bg-gray-50 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-gray-800">Datos registrados</span>
-            <span class="text-[11px] font-mono font-semibold text-gray-500">DNI ${escapeHtml(c.dni)}</span>
+            <span class="text-[11px] font-bold text-gray-800">Tus datos registrados</span>
+            <span class="text-[11px] font-semibold text-emerald-700">DNI ${escapeHtml(draft.dni)}</span>
           </div>
           <div class="px-4 py-3 divide-y divide-gray-100 text-[13px]">
             <div class="pb-2 flex justify-between gap-3">
               <span class="text-gray-400 shrink-0">Nombre</span>
-              <span class="font-semibold text-gray-900 text-right">${escapeHtml(c.nombre)}</span>
+              <span class="font-semibold text-gray-900 text-right">${escapeHtml(draft.nombre)}</span>
             </div>
             <div class="py-2 flex justify-between gap-3">
               <span class="text-gray-400 shrink-0">Celular</span>
-              <span class="font-semibold text-gray-900 text-right">${escapeHtml(c.celular)}</span>
+              <span class="font-semibold text-gray-900 text-right">${escapeHtml(draft.celular)}</span>
             </div>
             <div class="py-2 flex justify-between gap-3">
               <span class="text-gray-400 shrink-0">Dirección</span>
-              <span class="font-semibold text-gray-900 text-right">${escapeHtml(c.direccion)}</span>
+              <span class="font-semibold text-gray-900 text-right">${escapeHtml(draft.direccion)}</span>
             </div>
             <div class="py-2 flex justify-between gap-3">
               <span class="text-gray-400 shrink-0">Referencia</span>
-              <span class="text-gray-700 text-right">${escapeHtml(c.referencia || "—")}</span>
+              <span class="text-gray-700 text-right">${escapeHtml(draft.referencia || "-")}</span>
             </div>
             <div class="pt-2 flex justify-between gap-3">
-              <span class="text-gray-400 shrink-0">GPS</span>
-              ${hasGps
-                ? `<a href="${escapeHtml(c.gps)}" target="_blank" rel="noopener" class="font-semibold underline text-right" style="color: var(--brand-primary);">Ver en Maps ↗</a>`
-                : `<span class="text-gray-400 text-right">No guardado</span>`
+              <span class="text-gray-400 shrink-0">Ubicación GPS</span>
+              ${hasValidGps
+                ? `<a href="${escapeHtml(draft.gps)}" target="_blank" rel="noopener" class="font-semibold underline text-right" style="color: var(--brand-primary);">Ver ubicación ↗</a>`
+                : `<span class="text-amber-600 font-semibold text-right">Falta GPS (obligatorio)</span>`
               }
             </div>
           </div>
           <div class="p-3 bg-gray-50 border-t border-gray-100 space-y-2">
-            <button type="button" onclick="confirmExisting('${cardId}')"
-              class="brand-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold transition active:scale-[0.98]">
-              Confirmar y enviar por WhatsApp
-            </button>
-            <button type="button" onclick="editExisting('${cardId}')"
-              class="w-full py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 text-xs font-semibold transition">
-              Actualizar mis datos
+            ${hasValidGps
+              ? `<button type="button" onclick="confirmReturningClient('${cid}')"
+                   class="brand-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition active:scale-[0.98]">
+                   ✅ Sí, confirmar y enviar por WhatsApp
+                 </button>
+                 <button type="button" onclick="updateOnlyGpsReturning('${cid}')"
+                   class="w-full py-2 px-3 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 text-xs font-semibold transition">
+                   📍 Cambiar solo mi ubicación GPS
+                 </button>`
+              : `<button type="button" onclick="updateOnlyGpsReturning('${cid}')"
+                   class="brand-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition active:scale-[0.98]">
+                   📍 Agregar mi ubicación GPS para continuar
+                 </button>`
+            }
+            <button type="button" onclick="editAllReturningClient('${cid}')"
+              class="w-full py-1.5 text-gray-500 hover:text-gray-800 text-xs font-medium">
+              ✏️ Actualizar todos mis datos
             </button>
           </div>
         </div>
       `);
     }
 
-    async function confirmExisting(cardId) {
-      disableCard(cardId);
-      userSay("Sí, mis datos están correctos ✅");
+    async function confirmReturningClient(cid) {
+      disableCard(cid);
+      userSay("✅ Sí, confirmo mis datos");
       setProgress(100);
-      await botSay("¡Genial! Abriendo WhatsApp... 🚀", 260);
+      await botSay("¡Genial! Enviando tus datos a WhatsApp ahora mismo 🛵", 220);
       finalizeAndSend();
     }
 
-    async function editExisting(cardId) {
-      disableCard(cardId);
-      userSay("Quiero actualizar mis datos ✏️");
+    async function updateOnlyGpsReturning(cid) {
+      disableCard(cid);
+      userSay("📍 Actualizar mi ubicación GPS");
+      chatStep = "ask_gps_returning";
+      setProgress(80);
+      setInputState(false, "Confirma tu ubicación GPS en el mapa...");
+      await botSay("Detecta tu ubicación GPS actual o marca tu puerta en el mapa 📍", 280);
+      showMapWidget();
+    }
+
+    async function editAllReturningClient(cid) {
+      disableCard(cid);
+      userSay("✏️ Quiero actualizar mis datos");
       chatStep = "ask_nombre";
-      setProgress(32);
-      await botSay("Sin problema 👍 Confírmame tu <b>nombre completo</b> 👤", 320);
-      setInputState(true, "Nombre completo", "text", 80);
-      document.getElementById("chatInput").value = draft.nombre || "";
+      setProgress(28);
+      await botSay("Sin problema 👍 Escríbeme tu <b>nombre completo</b>:", 280);
+      setInputState(true, "Ej. Juan Pérez Quispe", "text", 90);
     }
 
     // =========================================================================
-    // 6. MAPA INTERACTIVO Y GPS ROBUSTO DENTRO DEL CHAT
+    // 6. MAPA INTERACTIVO (CALLES + SATÉLITE) Y GPS OBLIGATORIO
     // =========================================================================
+    function stopGpsWatch() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {}
+        gpsWatchId = null;
+      }
+      if (gpsWatchTimer) {
+        clearTimeout(gpsWatchTimer);
+        gpsWatchTimer = null;
+      }
+    }
+
     function showMapWidget() {
+      stopGpsWatch();
       mapInstanceId++;
       const uid = "m_" + mapInstanceId;
       const wid = "w_" + mapInstanceId;
+      activeMapMode = "calles";
+      hasSelectedLocation = false;
+      draft.lat = null;
+      draft.lng = null;
 
       appendWidget(`
         <div id="${wid}" class="max-w-[97%] bg-white rounded-2xl border border-gray-200 overflow-hidden">
           <div class="p-3 space-y-2 border-b border-gray-100">
             <button type="button" id="gpsBtn_${uid}" onclick="detectGPS('${uid}')"
-              class="brand-btn w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]">
+              class="brand-btn w-full py-3 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]">
               <svg id="gpsSpin_${uid}" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
-              <span id="gpsTxt_${uid}">📍 Usar mi ubicación GPS actual</span>
+              <span id="gpsTxt_${uid}">📍 Detectar mi ubicación real (GPS)</span>
             </button>
 
             <div class="flex items-center gap-1.5">
               <input type="text" id="q_${uid}" onkeydown="if(event.key==='Enter'){event.preventDefault();searchMap('${uid}');}"
-                placeholder="Buscar calle o distrito..."
+                placeholder="O busca tu calle / distrito..."
                 class="flex-1 px-3 py-2 rounded-xl bg-gray-100 border border-transparent text-xs focus:bg-white focus:border-gray-300 focus:outline-none">
               <button type="button" id="qb_${uid}" onclick="searchMap('${uid}')"
                 class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition">
@@ -829,11 +884,21 @@
             <div id="err_${uid}" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-snug"></div>
           </div>
 
-          <div class="relative w-full h-52 sm:h-56 bg-gray-100">
+          <div class="relative w-full h-56 sm:h-60 bg-gray-100">
             <div id="${uid}" class="w-full h-full"></div>
-            <div class="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-gray-900/80 text-white text-[10px] font-medium whitespace-nowrap">
+
+            <!-- Selector Calles / Satélite para ubicar la casa real -->
+            <div class="absolute top-2.5 right-2.5 z-20 flex items-center bg-white/95 rounded-lg p-0.5 shadow border border-gray-200 text-[10.5px] font-bold">
+              <button type="button" id="layerCalles_${uid}" onclick="switchMapLayer('${uid}', 'calles')"
+                class="px-2 py-1 rounded-md bg-gray-900 text-white transition">Calles</button>
+              <button type="button" id="layerSat_${uid}" onclick="switchMapLayer('${uid}', 'satelite')"
+                class="px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition">Satélite</button>
+            </div>
+
+            <div class="pointer-events-none absolute bottom-2.5 left-2.5 z-20 px-2.5 py-1 rounded-full bg-gray-900/80 text-white text-[10px] font-medium whitespace-nowrap">
               Toca o arrastra el pin a tu puerta
             </div>
+
             <button type="button" onclick="detectGPS('${uid}')" title="Centrar en mi GPS"
               class="absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-white hover:bg-gray-50 shadow border border-gray-200 flex items-center justify-center text-gray-800 active:scale-95 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -844,19 +909,14 @@
 
           <div class="p-3 bg-gray-50 border-t border-gray-100 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <p id="co_${uid}" class="text-[11px] font-mono text-gray-500 truncate">Presiona GPS o mueve el pin</p>
-              <a id="lk_${uid}" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-semibold underline shrink-0" style="color: var(--brand-primary);">Ver Maps ↗</a>
+              <p id="co_${uid}" class="text-[11px] font-medium text-amber-700 truncate">⚠️ Requerido: presiona GPS o marca tu casa</p>
+              <a id="lk_${uid}" href="#" target="_blank" rel="noopener" class="hidden text-[11px] font-semibold underline shrink-0" style="color: var(--brand-primary);">Abrir Maps ↗</a>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="confirmLocation('${wid}')"
-                class="flex-1 py-2.5 px-3 rounded-xl bg-gray-950 hover:bg-gray-800 text-white text-xs font-bold transition active:scale-[0.98]">
-                Confirmar ubicación
-              </button>
-              <button type="button" onclick="skipLocation('${wid}')"
-                class="px-3 py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-gray-600 text-xs font-semibold">
-                Omitir
-              </button>
-            </div>
+            <p id="urlPreview_${uid}" class="hidden text-[10px] font-mono text-gray-400 truncate"></p>
+            <button type="button" id="confirmBtn_${uid}" onclick="confirmLocation('${wid}', '${uid}')"
+              class="w-full py-2.5 px-3 rounded-xl bg-gray-300 text-gray-600 text-xs font-bold transition active:scale-[0.98]">
+              Confirmar ubicación GPS
+            </button>
           </div>
         </div>
       `);
@@ -865,10 +925,20 @@
         const lat = Number(currentStore.lat) || -12.0651;
         const lng = Number(currentStore.lng) || -75.2049;
 
-        activeMap = L.map(uid, { center: [lat, lng], zoom: 15, zoomControl: false });
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-          attribution: "&copy; OSM", maxZoom: 19
-        }).addTo(activeMap);
+        activeMap = L.map(uid, { center: [lat, lng], zoom: 16, zoomControl: false });
+
+        const callesLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          maxZoom: 19
+        });
+        const sateliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "&copy; Esri Satélite",
+          maxZoom: 19
+        });
+
+        activeBaseLayers = { calles: callesLayer, satelite: sateliteLayer };
+        callesLayer.addTo(activeMap);
+
         L.control.zoom({ position: "topleft" }).addTo(activeMap);
 
         const icon = L.divIcon({
@@ -880,10 +950,14 @@
 
         activeMarker = L.marker([lat, lng], { draggable: true, icon }).addTo(activeMap);
         activeMarker.on("dragend", () => {
+          stopGpsWatch();
+          clearAccuracyCircle();
           const p = activeMarker.getLatLng();
           setCoords(uid, p.lat, p.lng);
         });
         activeMap.on("click", (ev) => {
+          stopGpsWatch();
+          clearAccuracyCircle();
           activeMarker.setLatLng(ev.latlng);
           setCoords(uid, ev.latlng.lat, ev.latlng.lng);
         });
@@ -892,13 +966,51 @@
       }, 120);
     }
 
-    function setCoords(uid, lat, lng) {
+    function switchMapLayer(uid, mode) {
+      if (!activeMap || !activeBaseLayers || activeMapMode === mode) return;
+      if (activeBaseLayers[activeMapMode]) {
+        activeMap.removeLayer(activeBaseLayers[activeMapMode]);
+      }
+      if (activeBaseLayers[mode]) {
+        activeBaseLayers[mode].addTo(activeMap);
+      }
+      activeMapMode = mode;
+
+      const btnCalles = document.getElementById("layerCalles_" + uid);
+      const btnSat = document.getElementById("layerSat_" + uid);
+      if (btnCalles && btnSat) {
+        btnCalles.className = mode === "calles"
+          ? "px-2 py-1 rounded-md bg-gray-900 text-white transition"
+          : "px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition";
+        btnSat.className = mode === "satelite"
+          ? "px-2 py-1 rounded-md bg-gray-900 text-white transition"
+          : "px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition";
+      }
+    }
+
+    function clearAccuracyCircle() {
+      if (activeAccuracyCircle && activeMap) {
+        try { activeMap.removeLayer(activeAccuracyCircle); } catch (e) {}
+        activeAccuracyCircle = null;
+      }
+    }
+
+    function buildGoogleMapsLink(lat, lng) {
+      return `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`;
+    }
+
+    function setCoords(uid, lat, lng, accuracyMeters = null) {
       draft.lat = Number(lat).toFixed(6);
       draft.lng = Number(lng).toFixed(6);
-      draft.gps = `https://maps.google.com/?q=${draft.lat},${draft.lng}`;
+      draft.gps = buildGoogleMapsLink(draft.lat, draft.lng);
+      hasSelectedLocation = true;
+
       const el = document.getElementById("co_" + uid);
       if (el) {
-        el.textContent = `✅ ${draft.lat}, ${draft.lng}`;
+        const accLabel = (accuracyMeters && Number.isFinite(accuracyMeters))
+          ? ` (±${Math.round(accuracyMeters)}m)`
+          : "";
+        el.textContent = `✅ ${draft.lat}, ${draft.lng}${accLabel}`;
         el.className = "text-[11px] font-mono text-emerald-700 font-semibold truncate";
       }
       const lk = document.getElementById("lk_" + uid);
@@ -906,79 +1018,125 @@
         lk.href = draft.gps;
         lk.classList.remove("hidden");
       }
+      const urlPrev = document.getElementById("urlPreview_" + uid);
+      if (urlPrev) {
+        urlPrev.textContent = draft.gps;
+        urlPrev.classList.remove("hidden");
+      }
+      const confirmBtn = document.getElementById("confirmBtn_" + uid);
+      if (confirmBtn) {
+        confirmBtn.className = "w-full py-2.5 px-3 rounded-xl bg-gray-950 hover:bg-gray-800 text-white text-xs font-bold transition active:scale-[0.98]";
+        confirmBtn.textContent = "✅ Confirmar esta ubicación GPS";
+      }
       const er = document.getElementById("err_" + uid);
-      if (er) er.classList.add("hidden");
+      if (er && (!accuracyMeters || accuracyMeters <= 120)) {
+        er.classList.add("hidden");
+      }
     }
 
+    // Captura de GPS real compatible con celulares, iPhone, PC y navegador interno de WhatsApp
     function detectGPS(uid) {
+      stopGpsWatch();
       const btn = document.getElementById("gpsBtn_" + uid);
       const spin = document.getElementById("gpsSpin_" + uid);
       const txt = document.getElementById("gpsTxt_" + uid);
       const err = document.getElementById("err_" + uid);
-      err.classList.add("hidden");
+      if (err) err.classList.add("hidden");
 
       if (!navigator.geolocation) {
-        err.textContent = "Tu navegador no soporta GPS. Usa el buscador de arriba o toca tu puerta en el mapa.";
-        err.classList.remove("hidden");
+        if (err) {
+          err.textContent = "Tu navegador no soporta GPS automático. Busca tu calle arriba o toca directamente tu casa en el mapa.";
+          err.classList.remove("hidden");
+        }
         return;
       }
 
       if (!window.isSecureContext && location.hostname !== "localhost") {
-        err.textContent = "El GPS requiere HTTPS (en GitHub Pages funcionará directo). Mientras tanto, busca tu calle o toca el mapa.";
-        err.classList.remove("hidden");
+        if (err) {
+          err.textContent = "El GPS requiere enlace seguro (HTTPS). Busca tu calle o toca tu casa en el mapa.";
+          err.classList.remove("hidden");
+        }
         return;
       }
 
       btn.disabled = true;
       spin.classList.remove("hidden");
-      txt.textContent = "Obteniendo señal GPS...";
+      txt.textContent = "Obteniendo tu ubicación GPS...";
 
-      const done = (label) => {
+      const finishUi = (label) => {
         btn.disabled = false;
         spin.classList.add("hidden");
         txt.textContent = label;
       };
 
-      const ok = (pos) => {
-        const { latitude, longitude } = pos.coords;
+      const applyPosition = (pos) => {
+        const { latitude, longitude, accuracy } = pos.coords;
         if (activeMap && activeMarker) {
-          activeMap.flyTo([latitude, longitude], 17, { duration: 0.8 });
+          const targetZoom = accuracy && accuracy > 300 ? 15 : 18;
+          activeMap.flyTo([latitude, longitude], targetZoom, { duration: 0.65 });
           activeMarker.setLatLng([latitude, longitude]);
+
+          clearAccuracyCircle();
+          if (accuracy && accuracy < 1500) {
+            activeAccuracyCircle = L.circle([latitude, longitude], {
+              radius: accuracy,
+              color: "#2563EB",
+              fillColor: "#2563EB",
+              fillOpacity: 0.12,
+              weight: 1.5
+            }).addTo(activeMap);
+          }
           setTimeout(() => activeMap.invalidateSize(), 200);
         }
-        setCoords(uid, latitude, longitude);
-        done("📍 Volver a detectar mi GPS");
-        showToast("¡Ubicación GPS detectada! 📍");
-      };
 
-      const fail = (geoErr) => {
-        done("📍 Reintentar GPS");
-        if (geoErr && geoErr.code === 1) {
-          err.textContent = "Permiso de GPS bloqueado por el navegador o vista previa. En tu celular (GitHub Pages) funcionará al dar 'Permitir'. Aquí puedes buscar tu calle o tocar el mapa.";
+        setCoords(uid, latitude, longitude, accuracy);
+        finishUi("📍 Volver a detectar mi GPS");
+
+        if (accuracy && accuracy > 120) {
+          if (err) {
+            err.textContent = `Ubicación aproximada (±${Math.round(accuracy)}m). Si deseas afinar, cambia a "Satélite" y mueve el pin a tu puerta.`;
+            err.classList.remove("hidden");
+          }
         } else {
-          err.textContent = "No se obtuvo señal GPS. Busca tu calle arriba o toca directamente tu ubicación en el mapa.";
+          if (err) err.classList.add("hidden");
+          showToast("¡Ubicación GPS detectada! 📍");
         }
-        err.classList.remove("hidden");
       };
 
-      navigator.geolocation.getCurrentPosition(
-        ok,
-        (e) => {
-          if (e && e.code !== 1) {
-            navigator.geolocation.getCurrentPosition(ok, fail, {
-              enableHighAccuracy: false,
-              timeout: 10000,
-              maximumAge: 60000
-            });
+      const onFinalError = (geoErr) => {
+        finishUi("📍 Reintentar GPS");
+        if (err) {
+          if (geoErr && geoErr.code === 1) {
+            err.textContent = "Permiso de ubicación bloqueado. Activa el GPS en tu navegador o busca tu calle y toca tu puerta en el mapa.";
           } else {
-            fail(e);
+            err.textContent = "No se pudo obtener señal GPS en este momento. Enciende tu ubicación o marca tu casa en el mapa.";
+          }
+          err.classList.remove("hidden");
+        }
+      };
+
+      // Intento 1: Alta precisión (satélite GPS del celular)
+      navigator.geolocation.getCurrentPosition(
+        applyPosition,
+        (firstErr) => {
+          // Intento 2 automático por red/Wi-Fi si falló señal o timeout
+          if (firstErr && firstErr.code !== 1) {
+            navigator.geolocation.getCurrentPosition(
+              applyPosition,
+              onFinalError,
+              { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 }
+            );
+          } else {
+            onFinalError(firstErr);
           }
         },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     }
 
     async function searchMap(uid) {
+      stopGpsWatch();
+      clearAccuracyCircle();
       const q = document.getElementById("q_" + uid).value.trim();
       if (!q) return;
       const btn = document.getElementById("qb_" + uid);
@@ -1000,7 +1158,7 @@
             activeMarker.setLatLng([lat, lng]);
           }
           setCoords(uid, lat, lng);
-          showToast("Calle encontrada. Ajusta el pin si deseas.");
+          showToast("Zona encontrada. Arrastra el pin a tu puerta exacta.");
         } else {
           err.textContent = "No encontramos esa calle. Agrega el distrito (ej. 'Jr. Real, Chupaca') o toca el mapa.";
           err.classList.remove("hidden");
@@ -1014,23 +1172,31 @@
       }
     }
 
-    async function confirmLocation(wid) {
-      if (!draft.lat && activeMarker) {
-        const p = activeMarker.getLatLng();
-        draft.lat = p.lat.toFixed(6);
-        draft.lng = p.lng.toFixed(6);
-        draft.gps = `https://maps.google.com/?q=${draft.lat},${draft.lng}`;
+    async function confirmLocation(wid, uid) {
+      stopGpsWatch();
+      if (!hasSelectedLocation || !draft.lat || !draft.lng) {
+        const err = document.getElementById("err_" + uid);
+        if (err) {
+          err.textContent = "⚠️ La ubicación GPS es obligatoria. Presiona el botón GPS o toca tu puerta en el mapa para continuar.";
+          err.classList.remove("hidden");
+        }
+        showToast("Primero detecta o marca tu ubicación GPS");
+        detectGPS(uid);
+        return;
       }
-      disableCard(wid);
-      userSay("📍 Ubicación confirmada");
-      goToDireccion();
-    }
 
-    async function skipLocation(wid) {
-      draft.gps = "Pendiente por WhatsApp";
+      draft.gps = buildGoogleMapsLink(draft.lat, draft.lng);
       disableCard(wid);
-      userSay("Enviaré mi GPS por WhatsApp");
-      goToDireccion();
+      userSay(`📍 Ubicación confirmada`);
+
+      if (chatStep === "ask_gps_returning") {
+        chatStep = "summary";
+        setProgress(100);
+        await botSay("¡Ubicación actualizada! Revisa tu resumen y envía por WhatsApp ✅", 280);
+        showSummaryCard();
+      } else {
+        goToDireccion();
+      }
     }
 
     async function goToDireccion() {
