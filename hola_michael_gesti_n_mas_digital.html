@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hola, Michael — Gestión | MAS Digital</title>
+
+  <!-- Tipografía oficial MAS Digital: Montserrat + JetBrains Mono para datos tabulares -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- SheetJS para exportación nativa a Excel (.xlsx) por tienda -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'Arial', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            slateBrand: '#475569',
+            lineBrand: '#E2E8F0',
+            softBg: '#F4F6FE',
+            masBlue: '#2563EB',
+            masPurple: '#8B5CF6',
+            masPink: '#EC4899',
+            masOrange: '#F97316',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --grad-vibrante: linear-gradient(135deg, #2563EB 0%, #8B5CF6 40%, #EC4899 72%, #F97316 100%);
+    }
+
+    body {
+      font-family: 'Montserrat', Arial, sans-serif;
+      background-color: #F6F7FB;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Barra superior fina con degradado oficial MAS Digital */
+    .mas-accent-line {
+      background: var(--grad-vibrante);
+    }
+
+    /* Botón primario único (Pill con degradado oficial pág. 21) */
+    .btn-mas-primary {
+      background: var(--grad-vibrante);
+      color: #FFFFFF;
+      border-radius: 9999px;
+      font-weight: 700;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-mas-primary:hover { filter: brightness(1.06); }
+    .btn-mas-primary:active { transform: scale(0.98); }
+
+    /* Etiqueta tipográfica oficial (Manual pág. 12) */
+    .mas-label {
+      font-weight: 800;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    /* Superficie limpia tipo software profesional (sin sombras infladas ni bordes exagerados) */
+    .panel-surface {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+    }
+
+    /* Inputs limpios */
+    .field-input {
+      width: 100%;
+      background-color: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #0F172A;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    @media (min-width: 640px) {
+      .field-input { font-size: 12.5px; }
+    }
+    .field-input:focus {
+      outline: none;
+      background-color: #FFFFFF;
+      border-color: #2563EB;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spin-once {
+      animation: spinIcon 0.65s linear infinite;
+    }
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased overflow-x-hidden selection:bg-masBlue selection:text-white">
+
+  <!-- Definiciones SVG oficiales del isotipo m+ MAS Digital -->
+  <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
+    <defs>
+      <linearGradient id="masArc1" x1="6" y1="38" x2="27" y2="8" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#2563EB"/>
+        <stop offset="100%" stop-color="#5B4CF6"/>
+      </linearGradient>
+      <linearGradient id="masArc2" x1="27" y1="8" x2="50" y2="40" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#8B5CF6"/>
+        <stop offset="100%" stop-color="#EC4899"/>
+      </linearGradient>
+      <linearGradient id="masCross" x1="27" y1="11" x2="27" y2="42" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#3B1FD1"/>
+        <stop offset="100%" stop-color="#6B1AB0"/>
+      </linearGradient>
+      <linearGradient id="masPlus" x1="57" y1="4" x2="77" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#EC4899"/>
+        <stop offset="48%" stop-color="#F43F5E"/>
+        <stop offset="100%" stop-color="#F97316"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Línea superior de marca (3px) -->
+  <div class="mas-accent-line h-[3px] w-full fixed top-0 left-0 z-50"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row pt-[3px]">
+
+    <!-- =================================================================== -->
+    <!-- BARRA LATERAL BLANCA LIMPIA (LOGO A COLOR + TIENDAS CON ÍCONO)      -->
+    <!-- =================================================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:pt-[3px] bg-white border-r border-lineBrand z-30" style="width: 264px;">
+
+      <!-- Logotipo oficial MAS Digital sobre fondo blanco (Manual pág. 9) -->
+      <div class="px-5 pt-6 pb-5 border-b border-lineBrand">
+        <div class="flex items-center gap-2.5 select-none" aria-label="MAS Digital">
+          <svg width="38" height="22" viewBox="0 0 79 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+            <path d="M6 37V22.5A10.5 10.5 0 0 1 27 22.5V37" stroke="url(#masArc1)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M27 37V22.5A10.5 10.5 0 0 1 48 22.5V37" stroke="url(#masArc2)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M22 22.5A15.5 15.5 0 0 1 27 11.1A15.5 15.5 0 0 1 32 22.5V37A5 5 0 0 1 22 37Z" fill="url(#masCross)"/>
+            <path d="M60.8 12H73.2M67 5.8V18.2" stroke="url(#masPlus)" stroke-width="7.6" stroke-linecap="round"/>
+          </svg>
+          <span class="text-[17px] leading-none tracking-[-0.02em] text-navy">
+            <strong class="font-black">MAS</strong> <span class="font-bold">Digital</span><span class="font-black text-masOrange">.</span>
+          </span>
+        </div>
+
+        <!-- Saludo limpio -->
+        <div class="mt-5">
+          <h1 class="font-extrabold text-[17px] text-navy tracking-[-0.02em] leading-snug">Hola, Michael</h1>
+          <p class="mas-label text-masBlue mt-0.5">Gestión</p>
+        </div>
+      </div>
+
+      <!-- Navegación principal -->
+      <nav class="px-3 py-4 space-y-1 border-b border-lineBrand">
+        <button type="button" onclick="switchTab('tiendas')" id="navDeskTiendas"
+          class="w-full px-3 py-2 rounded-lg text-[13px] font-bold flex items-center justify-between transition bg-softBg text-masBlue">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M3 10.5L12 4l9 6.5M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5"/>
+            </svg>
+            <span>Tiendas</span>
+          </span>
+          <span id="sidebarStoreCount" class="text-[11px] font-mono font-semibold opacity-80">0</span>
+        </button>
+
+        <button type="button" onclick="switchTab('pedidos')" id="navDeskPedidos"
+          class="w-full px-3 py-2 rounded-lg text-[13px] font-semibold flex items-center justify-between transition text-slateBrand hover:bg-slate-50 hover:text-navy">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <span>Pedidos</span>
+          </span>
+          <span id="pendingBadgeDesk" class="hidden px-2 py-0.5 rounded-full bg-masOrange text-white text-[10.5px] font-mono font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- Lista de tiendas con íconos visibles y alto contraste sobre blanco -->
+      <div class="px-3 py-4 flex-1 overflow-y-auto">
+        <div class="px-2 flex items-center justify-between mb-2.5">
+          <span class="mas-label text-slate-400">Mi turno</span>
+          <button type="button" onclick="openShiftModal()" class="text-[11px] font-bold text-masBlue hover:underline underline-offset-2">
+            Filtrar
+          </button>
+        </div>
+        <div id="sidebarShiftList" class="space-y-1"></div>
+      </div>
+
+      <!-- Pie de barra lateral -->
+      <div class="px-4 py-3 border-t border-lineBrand flex items-center justify-between bg-slate-50/70">
+        <span id="sidebarDateLabel" class="text-[11.5px] font-semibold text-slateBrand capitalize truncate">Hoy</span>
+        <button type="button" onclick="openGlobalConfigModal()" title="Ajustes"
+          class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slateBrand hover:text-navy flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- ÁREA PRINCIPAL DE TRABAJO                                           -->
+    <!-- =================================================================== -->
+    <div class="flex-1 lg:pl-[264px] flex flex-col min-h-screen">
+
+      <!-- Barra superior limpia -->
+      <header class="sticky top-[3px] z-20 bg-white border-b border-lineBrand">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <!-- Isotipo móvil -->
+            <svg width="32" height="19" viewBox="0 0 79 44" fill="none" class="lg:hidden shrink-0">
+              <path d="M6 37V22.5A10.5 10.5 0 0 1 27 22.5V37" stroke="url(#masArc1)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M27 37V22.5A10.5 10.5 0 0 1 48 22.5V37" stroke="url(#masArc2)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M22 22.5A15.5 15.5 0 0 1 27 11.1A15.5 15.5 0 0 1 32 22.5V37A5 5 0 0 1 22 37Z" fill="url(#masCross)"/>
+              <path d="M60.8 12H73.2M67 5.8V18.2" stroke="url(#masPlus)" stroke-width="7.6" stroke-linecap="round"/>
+            </svg>
+            <div class="min-w-0">
+              <div class="lg:hidden">
+                <h1 class="font-extrabold text-[14px] text-navy leading-tight truncate">Hola, Michael</h1>
+                <p class="mas-label text-masBlue">Gestión</p>
+              </div>
+              <div class="hidden lg:flex items-center gap-3">
+                <h2 id="topSectionTitle" class="font-extrabold text-[17px] text-navy tracking-[-0.02em]">Tiendas</h2>
+                <span id="shiftBadgeTop" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-softBg border border-masBlue/20 text-[11px] font-bold text-masBlue">
+                  <span id="shiftBadgeTopText">Turno activo</span>
+                  <button type="button" onclick="clearShiftFilter()" class="hover:text-navy ml-0.5">×</button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openShiftModal()" id="btnShiftMob"
+              class="lg:hidden h-8 px-3 rounded-lg bg-slate-100 text-navy text-xs font-bold flex items-center gap-1.5">
+              <span id="shiftDotMob" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+              <span id="btnShiftLabelMob">Turno</span>
+            </button>
+
+            <!-- Botón exportar Excel (visible en Pedidos) -->
+            <button type="button" onclick="exportCurrentExcel()" id="btnExportExcelTop"
+              class="hidden h-8 px-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+              <span>Exportar Excel</span>
+            </button>
+
+            <!-- Único botón primario Pill MAS Digital (visible en Tiendas) -->
+            <button type="button" onclick="openStoreModal()" id="btnNewStoreTop"
+              class="btn-mas-primary h-8 px-4 text-xs inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span class="hidden sm:inline">Nueva tienda</span>
+            </button>
+
+            <!-- Solo ícono de actualizar -->
+            <button type="button" onclick="syncAllFromSheets()" id="btnSync" title="Actualizar" aria-label="Actualizar"
+              class="w-8 h-8 rounded-lg bg-white border border-lineBrand hover:bg-slate-50 text-navy flex items-center justify-center transition active:scale-95">
+              <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs móviles -->
+        <div class="lg:hidden px-4 pb-2.5 flex items-center gap-1.5">
+          <button type="button" onclick="switchTab('tiendas')" id="navMobTiendas"
+            class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition">
+            Tiendas
+          </button>
+          <button type="button" onclick="switchTab('pedidos')" id="navMobPedidos"
+            class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slateBrand transition flex items-center justify-center gap-1.5">
+            <span>Pedidos</span>
+            <span id="pendingBadgeMob" class="hidden px-1.5 py-0.5 rounded-full bg-masOrange text-white text-[10px] font-mono">0</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 1: TIENDAS                                                  -->
+      <!-- ================================================================= -->
+      <main id="sectionTiendas" class="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 fade-in">
+        <div id="storesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </main>
+
+      <!-- ================================================================= -->
+      <!-- VISTA 2: PEDIDOS                                                  -->
+      <!-- ================================================================= -->
+      <main id="sectionPedidos" class="hidden flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 fade-in">
+
+        <!-- Tira compacta de indicadores (sobria, sin tarjetas infladas) -->
+        <div class="panel-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-lineBrand mb-4 overflow-hidden">
+          <div class="px-4 py-3.5">
+            <span class="mas-label text-slate-400">Pedidos</span>
+            <p id="statTotal" class="text-xl font-black text-navy mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="px-4 py-3.5">
+            <span class="mas-label text-slate-400">Pendientes</span>
+            <p id="statPendientes" class="text-xl font-black text-masOrange mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="px-4 py-3.5">
+            <span class="mas-label text-slate-400">Despachados</span>
+            <p id="statDespachados" class="text-xl font-black text-emerald-600 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="px-4 py-3.5 bg-softBg/70">
+            <span class="mas-label text-masBlue">Total acumulado</span>
+            <p id="statMontoTotal" class="text-xl font-black text-navy mt-0.5 tabular-nums">S/ 0.00</p>
+          </div>
+        </div>
+
+        <!-- Filtros de tiendas con íconos reconocibles -->
+        <div id="storeFilterPills" class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
+
+        <!-- Barra de herramientas: buscador, estado, vista y descarga Excel -->
+        <div class="flex flex-col lg:flex-row gap-2.5 mb-4">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input type="text" id="searchInput" oninput="renderOrders()" placeholder="Buscar por N°, nombres, DNI, celular o dirección..."
+              class="w-full h-9 pl-9 pr-3.5 rounded-lg bg-white border border-lineBrand text-base sm:text-xs font-medium text-navy placeholder:text-slate-400 focus:border-masBlue focus:outline-none transition">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="grid grid-cols-3 sm:flex items-center bg-white p-0.5 rounded-lg border border-lineBrand flex-1 sm:flex-none">
+              <button type="button" onclick="setStatusFilter('todos', this)" class="status-btn px-3 py-1.5 rounded-md text-xs font-bold bg-navy text-white transition">Todos</button>
+              <button type="button" onclick="setStatusFilter('pendiente', this)" class="status-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy transition">Pendientes</button>
+              <button type="button" onclick="setStatusFilter('despachado', this)" class="status-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy transition">Despachados</button>
+            </div>
+
+            <div class="flex items-center bg-white p-0.5 rounded-lg border border-lineBrand">
+              <button type="button" onclick="setViewMode('tabla')" id="viewBtnTabla" title="Vista tabla"
+                class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-navy text-white flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span class="hidden sm:inline">Tabla</span>
+              </button>
+              <button type="button" onclick="setViewMode('tarjetas')" id="viewBtnTarjetas" title="Vista tarjetas"
+                class="px-2.5 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy flex items-center gap-1.5 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="hidden sm:inline">Tarjetas</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de pedidos -->
+        <div id="ordersTableWrapper" class="panel-surface overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[960px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-lineBrand mas-label text-slate-500">
+                  <th class="py-3 px-3 text-center w-12">N°</th>
+                  <th class="py-3 px-3 w-32">Fecha</th>
+                  <th class="py-3 px-3 w-28">Celular</th>
+                  <th class="py-3 px-3">Nombres y Apellidos</th>
+                  <th class="py-3 px-3 w-24">DNI</th>
+                  <th class="py-3 px-3">Dirección y GPS</th>
+                  <th class="py-3 px-3 w-28">Monto</th>
+                  <th class="py-3 px-3 w-28 text-center">Estado</th>
+                  <th class="py-3 px-3.5 w-36 text-right">Copiar</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody" class="divide-y divide-slate-100 text-xs font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tarjetas de pedidos -->
+        <div id="ordersList" class="hidden space-y-3"></div>
+
+        <!-- Estado vacío -->
+        <div id="emptyState" class="hidden panel-surface px-6 py-12 text-center">
+          <p class="text-sm font-bold text-navy">No hay pedidos registrados en este filtro</p>
+          <p class="text-xs font-medium text-slateBrand mt-1">Cambia de tienda o actualiza para ver los nuevos envíos.</p>
+        </div>
+      </main>
+
+      <!-- Pie móvil discreto -->
+      <footer class="lg:hidden px-4 py-3.5 flex items-center justify-between text-[11px] font-semibold text-slateBrand border-t border-lineBrand bg-white mt-auto">
+        <div class="flex items-center gap-1.5">
+          <svg width="22" height="13" viewBox="0 0 79 44" fill="none">
+            <path d="M6 37V22.5A10.5 10.5 0 0 1 27 22.5V37" stroke="url(#masArc1)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M27 37V22.5A10.5 10.5 0 0 1 48 22.5V37" stroke="url(#masArc2)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M22 22.5A15.5 15.5 0 0 1 27 11.1A15.5 15.5 0 0 1 32 22.5V37A5 5 0 0 1 22 37Z" fill="url(#masCross)"/>
+            <path d="M60.8 12H73.2M67 5.8V18.2" stroke="url(#masPlus)" stroke-width="7.6" stroke-linecap="round"/>
+          </svg>
+          <span class="text-navy"><strong class="font-black">MAS</strong> Digital<span class="text-masOrange">.</span></span>
+        </div>
+        <button type="button" onclick="openGlobalConfigModal()" class="text-masBlue font-bold">Ajustes</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: EDITAR / CREAR TIENDA                                        -->
+  <!-- =================================================================== -->
+  <div id="storeModal" class="hidden fixed inset-0 z-50 bg-navy/45 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-lineBrand fade-in">
+      <div class="flex items-center justify-between pb-3.5 border-b border-lineBrand">
+        <h3 id="storeModalTitle" class="text-[15px] font-extrabold text-navy">Editar tienda</h3>
+        <button type="button" onclick="closeStoreModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slateBrand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="storeForm" onsubmit="saveStoreForm(event)" class="space-y-4 mt-4">
+        <input type="hidden" id="stOriginalId">
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-lineBrand flex items-center gap-3.5">
+          <div id="stLogoPreviewWrap" class="w-14 h-14 rounded-xl bg-white flex items-center justify-center overflow-hidden shrink-0 border border-lineBrand p-1">
+            <img id="stLogoPreviewImg" src="" alt="Logo" class="hidden w-full h-full object-contain rounded-lg">
+            <span id="stLogoPreviewInitials" class="w-full h-full rounded-lg flex items-center justify-center font-bold text-sm text-white bg-navy">TP</span>
+          </div>
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition">
+                Subir logo
+                <input type="file" id="stLogoFile" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+              </label>
+              <button type="button" onclick="clearLogo()" class="px-3 py-1.5 rounded-lg bg-white border border-lineBrand text-slateBrand text-xs font-semibold hover:text-navy transition">
+                Quitar
+              </button>
+            </div>
+            <input type="text" id="stLogoUrl" oninput="updateLogoPreviewFromUrl()" placeholder="Ruta o URL del logo (ej. logos/taypa.png)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-lineBrand text-xs font-medium focus:border-masBlue focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Nombre en el chat *</label>
+            <input type="text" id="stNombre" required placeholder="Ej. Chifa Taypá - Chupaca" class="field-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">ID (?tienda=...) *</label>
+            <input type="text" id="stId" required placeholder="ej. taypa-chupaca" class="field-input font-mono text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Marca</label>
+            <input type="text" id="stMarca" placeholder="Chifa Taypá" class="field-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Sucursal</label>
+            <input type="text" id="stSucursal" placeholder="Chupaca" class="field-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Ícono</label>
+            <select id="stIcon" class="field-input">
+              <option value="bowl">Chifa / Bowl</option>
+              <option value="flame">Brasas / Fuego</option>
+              <option value="whisk">Postres / Batidor</option>
+              <option value="crown">Pollería / Corona</option>
+              <option value="store">Tienda general</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">WhatsApp destino *</label>
+            <input type="tel" id="stWhatsapp" required placeholder="Ej. 999888777" class="field-input font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">Hoja en Sheets *</label>
+            <input type="text" id="stHoja" required placeholder="Ej. Taypa_Chupaca" class="field-input font-mono text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slateBrand mb-1">Color principal</label>
+            <input type="color" id="stPrimary" class="w-full h-9 rounded-lg border border-lineBrand cursor-pointer p-1 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slateBrand mb-1">Secundario</label>
+            <input type="color" id="stSecondary" class="w-full h-9 rounded-lg border border-lineBrand cursor-pointer p-1 bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slateBrand mb-1">Acento</label>
+            <input type="color" id="stAccent" class="w-full h-9 rounded-lg border border-lineBrand cursor-pointer p-1 bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slateBrand mb-1">Latitud mapa</label>
+            <input type="number" step="any" id="stLat" class="field-input text-xs font-mono">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slateBrand mb-1">Longitud mapa</label>
+            <input type="number" step="any" id="stLng" class="field-input text-xs font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">Enlace corto (opcional)</label>
+          <input type="url" id="stShortUrl" placeholder="https://tinyurl.com/..." class="field-input text-xs font-mono">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-lineBrand">
+          <button type="button" onclick="closeStoreModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" class="btn-mas-primary px-5 py-2 text-xs">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: AJUSTES DE CONEXIÓN                                          -->
+  <!-- =================================================================== -->
+  <div id="globalConfigModal" class="hidden fixed inset-0 z-50 bg-navy/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-lineBrand fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-lineBrand">
+        <h3 class="text-[15px] font-extrabold text-navy">Ajustes</h3>
+        <button type="button" onclick="closeGlobalConfigModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slateBrand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">URL del Web App (Apps Script)</label>
+          <input type="url" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="field-input font-mono text-xs">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-navy mb-1">URL base del chat (GitHub Pages)</label>
+          <input type="url" id="cfgBaseChatUrl" placeholder="https://tuusuario.github.io/delivery/delivery_chat.html" class="field-input font-mono text-xs">
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-lineBrand">
+          <button type="button" onclick="closeGlobalConfigModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100">Cancelar</button>
+          <button type="button" onclick="saveGlobalConfig()" class="btn-mas-primary px-5 py-2 text-xs">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: SELECCIONAR TIENDAS DE MI TURNO                              -->
+  <!-- =================================================================== -->
+  <div id="shiftModal" class="hidden fixed inset-0 z-50 bg-navy/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-lineBrand fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-lineBrand">
+        <div>
+          <h3 class="text-[15px] font-extrabold text-navy">Tiendas de mi turno</h3>
+          <p class="text-xs font-medium text-slateBrand mt-0.5">Selecciona solo las tiendas que atenderás hoy.</p>
+        </div>
+        <button type="button" onclick="closeShiftModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slateBrand">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="shiftStoresChecklist" class="space-y-1.5 my-4 max-h-72 overflow-y-auto pr-1"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-lineBrand">
+        <button type="button" onclick="clearShiftFilter(); closeShiftModal();" class="text-xs font-bold text-masBlue hover:underline underline-offset-2">
+          Ver todas
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeShiftModal()" class="px-3.5 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100">Cancelar</button>
+          <button type="button" onclick="saveShiftSelection()" class="btn-mas-primary px-5 py-2 text-xs">Aplicar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-navy text-white text-xs font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastText">Listo</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN Y CATÁLOGO CON COLORES E ÍCONOS DISTINTIVOS POR MARCA
+    // =========================================================================
+    const HARDCODED_APPS_SCRIPT_URL = "";
+    const HARDCODED_BASE_CHAT_URL = "";
+
+    // Paleta optimizada para alta legibilidad sobre blanco manteniendo el ADN de cada marca
+    const DEFAULT_STORES = [
+      {
+        id: "taypa-chupaca",
+        nombre: "Chifa Taypá - Chupaca",
+        marca: "Chifa Taypá",
+        sucursal: "Chupaca",
+        hoja: "Taypa_Chupaca",
+        whatsapp: "51999999999",
+        primaryColor: "#DC2626",   // Rojo Taypá vibrante
+        secondaryColor: "#18181B",
+        accentColor: "#65A30D",    // Verde Bambú
+        icon: "bowl",
+        logoUrl: "logos/taypa.png",
+        lat: -12.0616,
+        lng: -75.2876
+      },
+      {
+        id: "taypa-pilcomayo",
+        nombre: "Chifa Taypá - Pilcomayo",
+        marca: "Chifa Taypá",
+        sucursal: "Pilcomayo",
+        hoja: "Taypa_Pilcomayo",
+        whatsapp: "51999999999",
+        primaryColor: "#B91C1C",   // Rojo Taypá profundo (diferencia visual rápida con Chupaca)
+        secondaryColor: "#18181B",
+        accentColor: "#65A30D",
+        icon: "bowl",
+        logoUrl: "logos/taypa.png",
+        lat: -12.0494,
+        lng: -75.2456
+      },
+      {
+        id: "inkay",
+        nombre: "Inka'y",
+        marca: "Inka'y",
+        sucursal: "Principal",
+        hoja: "Inkay",
+        whatsapp: "51999999999",
+        primaryColor: "#C2410C",   // Brasa / Leña cálida de alto contraste
+        secondaryColor: "#431407",
+        accentColor: "#EF4444",
+        icon: "flame",
+        logoUrl: "logos/inkay.png",
+        lat: -12.0651,
+        lng: -75.2049
+      },
+      {
+        id: "dulce-king",
+        nombre: "Dulce King",
+        marca: "Dulce King",
+        sucursal: "Principal",
+        hoja: "Dulce_King",
+        whatsapp: "51999999999",
+        primaryColor: "#E11D48",   // Rojo cereza / Dulce King
+        secondaryColor: "#9F1239",
+        accentColor: "#FACC15",
+        icon: "whisk",
+        logoUrl: "logos/dulce-king.png",
+        lat: -12.0651,
+        lng: -75.2049
+      },
+      {
+        id: "el-rey-huancayo",
+        nombre: "Pollería El Rey - Huancayo",
+        marca: "Pollería El Rey",
+        sucursal: "Huancayo",
+        hoja: "El_Rey_Huancayo",
+        whatsapp: "51999999999",
+        primaryColor: "#881337",   // Borgoña El Rey con corona dorada
+        secondaryColor: "#4C0519",
+        accentColor: "#F59E0B",
+        icon: "crown",
+        logoUrl: "logos/el-rey.png",
+        lat: -12.0651,
+        lng: -75.2049
+      },
+      {
+        id: "el-rey-tarma",
+        nombre: "Pollería El Rey - Tarma",
+        marca: "Pollería El Rey",
+        sucursal: "Tarma",
+        hoja: "El_Rey_Tarma",
+        whatsapp: "51999999999",
+        primaryColor: "#9D174D",   // Borgoña rubí para distinguir Tarma de Huancayo
+        secondaryColor: "#4C0519",
+        accentColor: "#F59E0B",
+        icon: "crown",
+        logoUrl: "logos/el-rey.png",
+        lat: -11.4189,
+        lng: -75.6899
+      }
+    ];
+
+    let globalCfg = loadGlobalCfg();
+    let stores = loadStores();
+    let orders = loadOrders();
+    let assignedStoreIds = loadAssignedStoreIds();
+    let activeStoreFilter = "todas";
+    let activeStatusFilter = "todos";
+    let viewMode = "tabla";
+
+    function getVisibleStores() {
+      if (!assignedStoreIds || assignedStoreIds.length === 0) return stores;
+      const filtered = stores.filter(s => assignedStoreIds.includes(s.id));
+      return filtered.length > 0 ? filtered : stores;
+    }
+
+    // Inferir el ícono adecuado para cada tienda incluso si viene de Sheets
+    function getStoreIconKey(store) {
+      if (store.icon) return store.icon;
+      const txt = ((store.id || "") + " " + (store.nombre || "")).toLowerCase();
+      if (txt.includes("taypa") || txt.includes("chifa") || txt.includes("wok")) return "bowl";
+      if (txt.includes("inkay") || txt.includes("inka")) return "flame";
+      if (txt.includes("dulce") || txt.includes("king")) return "whisk";
+      if (txt.includes("rey") || txt.includes("poller")) return "crown";
+      return "store";
+    }
+
+    // Íconos vectoriales propios de cada marca para identificarlas de inmediato
+    function getStoreSvgPath(iconKey) {
+      switch (iconKey) {
+        case "bowl": // Chifa / Bowl con palillos
+          return `<path d="M4 13h16a8 8 0 01-16 0z" fill="currentColor" fill-opacity="0.22"/><path d="M4 13h16a8 8 0 01-16 0zM8 21h8M14 9l5-5M11 9l4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case "flame": // Inka'y (Pollos a la leña / Fuego)
+          return `<path d="M12 3c.5 3.2-2.5 5-2.5 8 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.8-.3-1.5-.8-2.2 2.4 1.4 3.8 3.8 3.8 6.4A6.5 6.5 0 0111 21.5 6.5 6.5 0 015.5 15c0-3.6 2.8-6.4 4.5-9.5.6-1 1.4-1.9 2-2.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case "whisk": // Dulce King (Batidor / Repostería)
+          return `<path d="M4 20l5-5m0 0c2-2 5.5-7.5 8.5-9.5a2.8 2.8 0 014 4c-2 3-7.5 6.5-9.5 8.5m-3-3l3 3m0-7.5l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        case "crown": // Pollería El Rey (Corona)
+          return `<path d="M3 17l2-9 4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+        default: // Tienda genérica
+          return `<path d="M4 10l1.5-5h13L20 10M5 10v9a1 1 0 001 1h12a1 1 0 001-1v-9M9 20v-5h6v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+
+    // Badge visual nítido de la tienda (usa el logo subido si existe, o su ícono de marca)
+    function renderStoreBadge(store, size = "sm") {
+      const iconKey = getStoreIconKey(store);
+      const isCrown = iconKey === "crown";
+      const bg = store.primaryColor || "#2563EB";
+      const fg = isCrown ? "#FDE047" : "#FFFFFF"; // Corona dorada sobre borgoña en El Rey
+      const dim = size === "lg" ? "w-11 h-11 rounded-xl" : size === "md" ? "w-7 h-7 rounded-lg" : "w-5 h-5 rounded-md";
+      const svgSize = size === "lg" ? "w-5 h-5" : size === "md" ? "w-4 h-4" : "w-3.5 h-3.5";
+
+      const fallbackSvg = `
+        <span style="background-color:${bg};color:${fg};" class="w-full h-full flex items-center justify-center">
+          <svg class="${svgSize}" viewBox="0 0 24 24" fill="none">${getStoreSvgPath(iconKey)}</svg>
+        </span>
+      `;
+
+      if (store.logoUrl) {
+        return `
+          <span class="${dim} bg-white border border-lineBrand overflow-hidden flex items-center justify-center shrink-0">
+            <img src="${escapeHtml(store.logoUrl)}" alt="" class="w-full h-full object-contain p-0.5"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <span style="display:none;background-color:${bg};color:${fg};" class="w-full h-full items-center justify-center">
+              <svg class="${svgSize}" viewBox="0 0 24 24" fill="none">${getStoreSvgPath(iconKey)}</svg>
+            </span>
+          </span>
+        `;
+      }
+      return `<span class="${dim} overflow-hidden flex items-center justify-center shrink-0">${fallbackSvg}</span>`;
+    }
+
+    // =========================================================================
+    // 2. INICIALIZACIÓN Y NAVEGACIÓN
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const today = new Date().toLocaleDateString("es-PE", { weekday: "short", day: "numeric", month: "short" });
+        document.getElementById("sidebarDateLabel").textContent = today;
+      } catch (e) {}
+
+      updateShiftUI();
+      renderStoresGrid();
+      renderStoreFilterPills();
+      renderOrders();
+
+      if (globalCfg.appsScriptUrl) {
+        syncAllFromSheets(true);
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "multitienda_orders_v1") {
+          orders = loadOrders();
+          updateShiftUI();
+          renderStoresGrid();
+          renderStoreFilterPills();
+          renderOrders();
+        }
+      });
+    });
+
+    function switchTab(tab) {
+      const isTiendas = tab === "tiendas";
+      document.getElementById("sectionTiendas").classList.toggle("hidden", !isTiendas);
+      document.getElementById("sectionPedidos").classList.toggle("hidden", isTiendas);
+      document.getElementById("topSectionTitle").textContent = isTiendas ? "Tiendas" : "Pedidos";
+      document.getElementById("btnNewStoreTop").classList.toggle("hidden", !isTiendas);
+      document.getElementById("btnExportExcelTop").classList.toggle("hidden", isTiendas);
+
+      document.getElementById("navDeskTiendas").className = isTiendas
+        ? "w-full px-3 py-2 rounded-lg text-[13px] font-bold flex items-center justify-between transition bg-softBg text-masBlue"
+        : "w-full px-3 py-2 rounded-lg text-[13px] font-semibold flex items-center justify-between transition text-slateBrand hover:bg-slate-50 hover:text-navy";
+
+      document.getElementById("navDeskPedidos").className = !isTiendas
+        ? "w-full px-3 py-2 rounded-lg text-[13px] font-bold flex items-center justify-between transition bg-softBg text-masBlue"
+        : "w-full px-3 py-2 rounded-lg text-[13px] font-semibold flex items-center justify-between transition text-slateBrand hover:bg-slate-50 hover:text-navy";
+
+      document.getElementById("navMobTiendas").className = isTiendas
+        ? "flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition"
+        : "flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slateBrand transition";
+
+      document.getElementById("navMobPedidos").className = !isTiendas
+        ? "flex-1 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition flex items-center justify-center gap-1.5"
+        : "flex-1 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slateBrand transition flex items-center justify-center gap-1.5";
+    }
+
+    // =========================================================================
+    // 3. TIENDAS: TARJETAS LIMPIAS, WHATSAPP, ENLACES Y EXCEL DIRECTO
+    // =========================================================================
+    function getStoreLongLink(storeId) {
+      let base = (globalCfg.baseChatUrl || "").trim();
+      if (!base) {
+        const currentUrl = window.location.href.split("?")[0].split("#")[0];
+        base = currentUrl.replace(/[^/]*$/, "delivery_chat.html");
+      }
+      const sep = base.includes("?") ? "&" : "?";
+      return `${base}${sep}tienda=${encodeURIComponent(storeId)}`;
+    }
+
+    function getStoreChatLink(storeId) {
+      const store = stores.find(s => s.id === storeId);
+      if (store && store.shortUrl && store.shortUrl.startsWith("http")) return store.shortUrl;
+      return getStoreLongLink(storeId);
+    }
+
+    function renderStoresGrid() {
+      const grid = document.getElementById("storesGrid");
+      const visibleStores = getVisibleStores();
+      document.getElementById("sidebarStoreCount").textContent = visibleStores.length;
+
+      grid.innerHTML = visibleStores.map((s) => {
+        const link = getStoreChatLink(s.id);
+        const hasShort = Boolean(s.shortUrl && s.shortUrl.startsWith("http"));
+        const storeOrders = orders.filter(o => o.tiendaId === s.id);
+        const pendCount = storeOrders.filter(o => o.estado !== "despachado").length;
+        const iconKey = getStoreIconKey(s);
+        const fg = iconKey === "crown" ? "#FDE047" : "#FFFFFF";
+
+        return `
+          <article class="panel-surface overflow-hidden flex flex-col justify-between hover:border-slate-300 transition">
+            <!-- Barra lateral superior fina con el color de marca -->
+            <div class="h-[3px] w-full" style="background-color: ${s.primaryColor};"></div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
+              <!-- Cabecera de tienda -->
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <label title="Cambiar foto del logo" class="group relative w-11 h-11 rounded-xl bg-white border border-lineBrand flex items-center justify-center overflow-hidden shrink-0 cursor-pointer">
+                    ${s.logoUrl
+                      ? `<img src="${escapeHtml(s.logoUrl)}" alt="${escapeHtml(s.nombre)}" class="w-full h-full object-contain p-0.5" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                         <span style="display:none;background-color:${s.primaryColor};color:${fg};" class="w-full h-full items-center justify-center">
+                           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">${getStoreSvgPath(iconKey)}</svg>
+                         </span>`
+                      : `<span style="background-color:${s.primaryColor};color:${fg};" class="w-full h-full flex items-center justify-center">
+                           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">${getStoreSvgPath(iconKey)}</svg>
+                         </span>`
+                    }
+                    <span class="absolute inset-0 bg-navy/65 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                      <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                    </span>
+                    <input type="file" accept="image/*" onchange="quickUploadStoreLogo('${s.id}', event)" class="hidden">
+                  </label>
+
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${s.primaryColor};"></span>
+                      <span class="text-[10.5px] font-bold uppercase tracking-wider text-slateBrand truncate">${escapeHtml(s.sucursal || "Principal")}</span>
+                    </div>
+                    <h3 class="font-bold text-[14px] text-navy leading-snug truncate mt-0.5">${escapeHtml(s.nombre)}</h3>
+                  </div>
+                </div>
+
+                <button type="button" onclick="openStoreModal('${s.id}')" title="Editar configuración"
+                  class="w-7 h-7 rounded-lg text-slate-400 hover:text-navy hover:bg-slate-100 flex items-center justify-center transition shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- WhatsApp destino -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-slateBrand">WhatsApp de recepción</span>
+                  <button type="button" onclick="verPedidosDeTienda('${s.id}')" class="font-bold text-masBlue hover:underline">
+                    ${storeOrders.length} pedidos${pendCount > 0 ? ` (${pendCount} pend.)` : ''}
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-lineBrand rounded-lg px-2.5 py-1 focus-within:bg-white focus-within:border-masBlue transition">
+                  <span class="text-[11px] font-mono font-bold text-slateBrand shrink-0">+51</span>
+                  <input type="tel" id="waInput_${s.id}" value="${escapeHtml(formatDisplayPhone(s.whatsapp))}"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();quickUpdateStoreWhatsapp('${s.id}');}"
+                    placeholder="999888777" maxlength="11"
+                    class="flex-1 bg-transparent text-xs font-mono font-semibold text-navy focus:outline-none min-w-0">
+                  <button type="button" onclick="quickUpdateStoreWhatsapp('${s.id}')"
+                    class="px-2 py-1 rounded-md bg-white border border-lineBrand hover:border-navy text-[10.5px] font-bold text-navy shrink-0 transition">
+                    Guardar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Enlace del chat -->
+              <div class="space-y-2">
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-lineBrand rounded-lg px-2.5 py-1">
+                  <input type="text" readonly value="${escapeHtml(link)}"
+                    class="flex-1 bg-transparent text-[11px] font-mono ${hasShort ? 'text-masBlue font-semibold' : 'text-slateBrand'} focus:outline-none truncate">
+                  <button type="button" id="btnShort_${s.id}" onclick="shortenStoreLink('${s.id}')"
+                    class="px-2 py-1 rounded-md bg-white border border-lineBrand hover:border-masBlue text-[10.5px] font-bold text-navy shrink-0 transition">
+                    ${hasShort ? 'Renovar' : 'Acortar'}
+                  </button>
+                </div>
+
+                <!-- Acciones: Copiar link, Abrir chat, Descargar Excel de esta tienda -->
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" onclick="copyStoreLink('${s.id}')"
+                    class="flex-1 py-1.5 px-3 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition active:scale-[0.98]">
+                    Copiar link
+                  </button>
+                  <a href="${escapeHtml(link)}" target="_blank" rel="noopener"
+                    class="py-1.5 px-2.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-xs font-bold transition shrink-0">
+                    Abrir
+                  </a>
+                  <button type="button" onclick="exportStoreExcel('${s.id}')" title="Exportar Excel de ${escapeHtml(s.nombre)}"
+                    class="py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold inline-flex items-center gap-1 transition shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+                    </svg>
+                    <span>Excel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 4. EXPORTACIÓN A EXCEL (.XLSX) POR CADA TIENDA CON TODOS LOS DATOS
+    // =========================================================================
+    function buildExcelRowsForOrders(storeOrders, storeNameFallback) {
+      const sorted = [...storeOrders].sort((a, b) => getOrderNumber(a) - getOrderNumber(b));
+      let totalMonto = 0;
+
+      const rows = sorted.map((o, i) => {
+        const store = stores.find(s => s.id === o.tiendaId);
+        const montoNum = parseFloat(o.monto) || 0;
+        totalMonto += montoNum;
+
+        return {
+          "N°": getOrderNumber(o) || (i + 1),
+          "Fecha y Hora": o.fecha || "",
+          "Tienda / Sede": store ? store.nombre : (o.tiendaNombre || storeNameFallback || ""),
+          "Nombres y Apellidos": o.nombre || "",
+          "DNI": String(o.dni || ""),
+          "Celular": String(o.celular || ""),
+          "Dirección": o.direccion || "",
+          "Referencia": o.referencia || "",
+          "Ubicación GPS": o.gps || "",
+          "Monto (S/)": o.monto !== "" && o.monto !== undefined && o.monto !== null ? Number(montoNum.toFixed(2)) : "",
+          "Estado": o.estado === "despachado" ? "Despachado" : "Pendiente"
+        };
+      });
+
+      if (rows.length > 0) {
+        rows.push({
+          "N°": "",
+          "Fecha y Hora": "",
+          "Tienda / Sede": "",
+          "Nombres y Apellidos": "",
+          "DNI": "",
+          "Celular": "",
+          "Dirección": "",
+          "Referencia": "",
+          "Ubicación GPS": "TOTAL ACUMULADO",
+          "Monto (S/)": Number(totalMonto.toFixed(2)),
+          "Estado": `${sorted.length} pedidos`
+        });
+      }
+
+      return rows;
+    }
+
+    function createFormattedWorksheet(rows) {
+      const headers = [
+        "N°", "Fecha y Hora", "Tienda / Sede", "Nombres y Apellidos",
+        "DNI", "Celular", "Dirección", "Referencia", "Ubicación GPS", "Monto (S/)", "Estado"
+      ];
+      const ws = rows.length > 0
+        ? XLSX.utils.json_to_sheet(rows, { header: headers })
+        : XLSX.utils.aoa_to_sheet([headers]);
+
+      ws["!cols"] = [
+        { wch: 6 },   // N°
+        { wch: 18 },  // Fecha
+        { wch: 24 },  // Tienda
+        { wch: 28 },  // Nombres y Apellidos
+        { wch: 12 },  // DNI
+        { wch: 13 },  // Celular
+        { wch: 34 },  // Dirección
+        { wch: 32 },  // Referencia
+        { wch: 38 },  // GPS
+        { wch: 13 },  // Monto
+        { wch: 14 }   // Estado
+      ];
+      return ws;
+    }
+
+    function sanitizeSheetName(name) {
+      return String(name || "Pedidos").replace(/[\\/?*[\]:]/g, "").slice(0, 31) || "Pedidos";
+    }
+
+    function getTodayFileStamp() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function exportStoreExcel(storeId) {
+      const store = stores.find(s => s.id === storeId);
+      if (!store) return;
+
+      const storeOrders = orders.filter(o => o.tiendaId === storeId);
+      const rows = buildExcelRowsForOrders(storeOrders, store.nombre);
+      const safeFile = `Pedidos_${(store.hoja || store.id).replace(/[^a-zA-Z0-9_-]/g, "_")}_${getTodayFileStamp()}`;
+
+      if (typeof XLSX !== "undefined") {
+        const wb = XLSX.utils.book_new();
+        const ws = createFormattedWorksheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(store.hoja || store.nombre));
+        XLSX.writeFile(wb, `${safeFile}.xlsx`);
+        showToast(`Excel descargado: ${store.nombre} (${storeOrders.length})`);
+      } else {
+        downloadCsvFallback(rows, `${safeFile}.csv`);
+        showToast(`CSV descargado: ${store.nombre}`);
+      }
+    }
+
+    function exportCurrentExcel() {
+      if (activeStoreFilter !== "todas") {
+        return exportStoreExcel(activeStoreFilter);
+      }
+
+      const visibleStores = getVisibleStores();
+      const stamp = getTodayFileStamp();
+
+      if (typeof XLSX !== "undefined") {
+        const wb = XLSX.utils.book_new();
+        // Una hoja por cada tienda visible + resumen general
+        const allVisibleOrders = orders.filter(o => visibleStores.some(s => s.id === o.tiendaId));
+        XLSX.utils.book_append_sheet(wb, createFormattedWorksheet(buildExcelRowsForOrders(allVisibleOrders, "")), "Todas_las_Tiendas");
+
+        visibleStores.forEach(s => {
+          const stOrders = orders.filter(o => o.tiendaId === s.id);
+          const ws = createFormattedWorksheet(buildExcelRowsForOrders(stOrders, s.nombre));
+          XLSX.utils.book_append_sheet(wb, ws, sanitizeSheetName(s.hoja || s.nombre));
+        });
+
+        XLSX.writeFile(wb, `Pedidos_Por_Tienda_${stamp}.xlsx`);
+        showToast(`Excel multi-tienda descargado (${visibleStores.length} hojas)`);
+      } else {
+        const allVisibleOrders = orders.filter(o => visibleStores.some(s => s.id === o.tiendaId));
+        downloadCsvFallback(buildExcelRowsForOrders(allVisibleOrders, ""), `Pedidos_${stamp}.csv`);
+        showToast("CSV descargado");
+      }
+    }
+
+    function downloadCsvFallback(rows, filename) {
+      const headers = [
+        "N°", "Fecha y Hora", "Tienda / Sede", "Nombres y Apellidos",
+        "DNI", "Celular", "Dirección", "Referencia", "Ubicación GPS", "Monto (S/)", "Estado"
+      ];
+      const csvLines = [headers.join(";")];
+      rows.forEach(r => {
+        csvLines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(";"));
+      });
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 5. ACORTAR LINKS, WHATSAPP Y LOGOS
+    // =========================================================================
+    async function shortenStoreLink(storeId) {
+      const idx = stores.findIndex(x => x.id === storeId);
+      if (idx === -1) return;
+
+      if (!globalCfg.appsScriptUrl) {
+        showToast("Configura primero tu URL en Ajustes");
+        openGlobalConfigModal();
+        return;
+      }
+
+      const longUrl = getStoreLongLink(storeId);
+      if (!longUrl.startsWith("http://") && !longUrl.startsWith("https://")) {
+        showToast("Configura tu URL de GitHub Pages en Ajustes");
+        openGlobalConfigModal();
+        return;
+      }
+
+      const btn = document.getElementById("btnShort_" + storeId);
+      if (btn) { btn.disabled = true; btn.textContent = "..."; }
+
+      try {
+        const sep = globalCfg.appsScriptUrl.includes("?") ? "&" : "?";
+        const endpoint = `${globalCfg.appsScriptUrl}${sep}action=shortenUrl&tienda=${encodeURIComponent(storeId)}&url=${encodeURIComponent(longUrl)}`;
+        const res = await fetch(endpoint);
+        const data = await res.json();
+
+        if (data && data.status === "ok" && data.shortUrl) {
+          stores[idx].shortUrl = data.shortUrl;
+          saveStores();
+          renderStoresGrid();
+          copyTextToClipboard(data.shortUrl);
+          showToast("Enlace acortado y copiado");
+        } else {
+          showToast((data && data.message) ? data.message : "No se pudo acortar");
+          if (btn) { btn.disabled = false; btn.textContent = "Acortar"; }
+        }
+      } catch (err) {
+        showToast("Error al acortar el enlace");
+        if (btn) { btn.disabled = false; btn.textContent = "Acortar"; }
+      }
+    }
+
+    function quickUploadStoreLogo(storeId, e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const idx = stores.findIndex(x => x.id === storeId);
+      if (idx === -1) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX = 200;
+          const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          stores[idx].logoUrl = canvas.toDataURL("image/png");
+          saveStores();
+          updateShiftUI();
+          renderStoresGrid();
+          renderStoreFilterPills();
+          renderOrders();
+          showToast(`Logo actualizado: ${stores[idx].nombre}`);
+
+          if (globalCfg.appsScriptUrl) {
+            fetch(globalCfg.appsScriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "saveStore", store: stores[idx] })
+            }).catch(() => {});
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function copyStoreLink(storeId) {
+      copyTextToClipboard(getStoreChatLink(storeId));
+      showToast("Enlace copiado");
+    }
+
+    function normalizePeruWhatsapp(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 9 && digits.startsWith("9")) return "51" + digits;
+      return digits;
+    }
+
+    function formatDisplayPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length === 11 && digits.startsWith("51")) return digits.slice(2);
+      return digits;
+    }
+
+    function quickUpdateStoreWhatsapp(storeId) {
+      const idx = stores.findIndex(x => x.id === storeId);
+      const input = document.getElementById("waInput_" + storeId);
+      if (idx === -1 || !input) return;
+
+      const normalized = normalizePeruWhatsapp(input.value);
+      if (normalized.length < 9) {
+        showToast("Ingresa un celular válido de 9 dígitos");
+        input.focus();
+        return;
+      }
+
+      stores[idx].whatsapp = normalized;
+      input.value = formatDisplayPhone(normalized);
+      saveStores();
+      showToast(`WhatsApp guardado: ${stores[idx].nombre}`);
+
+      if (globalCfg.appsScriptUrl) {
+        fetch(globalCfg.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveStore", store: stores[idx] })
+        }).catch(() => {});
+      }
+    }
+
+    function verPedidosDeTienda(storeId) {
+      activeStoreFilter = storeId;
+      switchTab("pedidos");
+      updateShiftUI();
+      renderStoreFilterPills();
+      renderOrders();
+    }
+
+    // =========================================================================
+    // 6. MODAL DE TIENDA
+    // =========================================================================
+    function openStoreModal(storeId = null) {
+      document.getElementById("storeForm").reset();
+
+      if (storeId) {
+        const s = stores.find(x => x.id === storeId);
+        if (!s) return;
+        document.getElementById("storeModalTitle").textContent = s.nombre;
+        document.getElementById("stOriginalId").value = s.id;
+        document.getElementById("stId").value = s.id;
+        document.getElementById("stNombre").value = s.nombre;
+        document.getElementById("stMarca").value = s.marca || "";
+        document.getElementById("stSucursal").value = s.sucursal || "";
+        document.getElementById("stIcon").value = getStoreIconKey(s);
+        document.getElementById("stWhatsapp").value = formatDisplayPhone(s.whatsapp || "");
+        document.getElementById("stHoja").value = s.hoja || "";
+        document.getElementById("stPrimary").value = s.primaryColor || "#2563EB";
+        document.getElementById("stSecondary").value = s.secondaryColor || "#0F172A";
+        document.getElementById("stAccent").value = s.accentColor || "#F97316";
+        document.getElementById("stLogoUrl").value = s.logoUrl || "";
+        document.getElementById("stLat").value = s.lat || -12.0651;
+        document.getElementById("stLng").value = s.lng || -75.2049;
+        document.getElementById("stShortUrl").value = s.shortUrl || "";
+      } else {
+        document.getElementById("storeModalTitle").textContent = "Nueva tienda";
+        document.getElementById("stOriginalId").value = "";
+        document.getElementById("stIcon").value = "store";
+        document.getElementById("stPrimary").value = "#2563EB";
+        document.getElementById("stSecondary").value = "#0F172A";
+        document.getElementById("stAccent").value = "#F97316";
+        document.getElementById("stLat").value = -12.0651;
+        document.getElementById("stLng").value = -75.2049;
+        document.getElementById("stShortUrl").value = "";
+      }
+
+      updateLogoPreviewFromUrl();
+      document.getElementById("storeModal").classList.remove("hidden");
+    }
+
+    function closeStoreModal() {
+      document.getElementById("storeModal").classList.add("hidden");
+    }
+
+    function updateLogoPreviewFromUrl() {
+      const url = document.getElementById("stLogoUrl").value.trim();
+      const img = document.getElementById("stLogoPreviewImg");
+      const initials = document.getElementById("stLogoPreviewInitials");
+      initials.style.backgroundColor = document.getElementById("stPrimary").value || "#0F172A";
+
+      if (url) {
+        img.src = url;
+        img.classList.remove("hidden");
+        initials.classList.add("hidden");
+        img.onerror = () => {
+          img.classList.add("hidden");
+          initials.classList.remove("hidden");
+        };
+      } else {
+        img.classList.add("hidden");
+        initials.classList.remove("hidden");
+        const iconKey = document.getElementById("stIcon").value || "store";
+        initials.innerHTML = `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">${getStoreSvgPath(iconKey)}</svg>`;
+      }
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const MAX = 180;
+          const scale = Math.min(MAX / img.width, MAX / img.height, 1);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          document.getElementById("stLogoUrl").value = canvas.toDataURL("image/png");
+          updateLogoPreviewFromUrl();
+          showToast("Logo cargado");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearLogo() {
+      document.getElementById("stLogoUrl").value = "";
+      document.getElementById("stLogoFile").value = "";
+      updateLogoPreviewFromUrl();
+    }
+
+    function saveStoreForm(e) {
+      e.preventDefault();
+      const origId = document.getElementById("stOriginalId").value;
+      const cleanId = document.getElementById("stId").value.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
+      const cleanHoja = document.getElementById("stHoja").value.trim().replace(/\s+/g, "_");
+
+      const storeObj = {
+        id: cleanId,
+        nombre: document.getElementById("stNombre").value.trim(),
+        marca: document.getElementById("stMarca").value.trim() || document.getElementById("stNombre").value.trim(),
+        sucursal: document.getElementById("stSucursal").value.trim() || "Principal",
+        icon: document.getElementById("stIcon").value || "store",
+        hoja: cleanHoja,
+        whatsapp: normalizePeruWhatsapp(document.getElementById("stWhatsapp").value),
+        primaryColor: document.getElementById("stPrimary").value,
+        secondaryColor: document.getElementById("stSecondary").value,
+        accentColor: document.getElementById("stAccent").value,
+        logoUrl: document.getElementById("stLogoUrl").value.trim(),
+        lat: parseFloat(document.getElementById("stLat").value) || -12.0651,
+        lng: parseFloat(document.getElementById("stLng").value) || -75.2049,
+        shortUrl: document.getElementById("stShortUrl").value.trim()
+      };
+
+      const idx = stores.findIndex(x => x.id === (origId || cleanId));
+      if (idx >= 0) stores[idx] = storeObj;
+      else stores.push(storeObj);
+
+      saveStores();
+      updateShiftUI();
+      renderStoresGrid();
+      renderStoreFilterPills();
+      renderOrders();
+      closeStoreModal();
+      showToast("Tienda guardada");
+
+      if (globalCfg.appsScriptUrl) {
+        fetch(globalCfg.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveStore", store: storeObj })
+        }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // 7. PEDIDOS: FILTROS, TABLA Y TARJETAS
+    // =========================================================================
+    function renderStoreFilterPills() {
+      const container = document.getElementById("storeFilterPills");
+      const visibleStores = getVisibleStores();
+      const visibleIds = visibleStores.map(s => s.id);
+      const visibleOrdersCount = orders.filter(o => visibleIds.includes(o.tiendaId)).length;
+
+      if (activeStoreFilter !== "todas" && !visibleIds.includes(activeStoreFilter)) {
+        activeStoreFilter = "todas";
+      }
+
+      const allLabel = assignedStoreIds.length > 0 ? `Mi turno (${visibleOrdersCount})` : `Todas (${visibleOrdersCount})`;
+      const allBtn = `
+        <button type="button" onclick="setStoreFilter('todas')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition border ${activeStoreFilter === 'todas' ? 'bg-navy text-white border-navy' : 'bg-white text-slateBrand border-lineBrand hover:text-navy'}">
+          ${allLabel}
+        </button>
+      `;
+
+      const storeBtns = visibleStores.map(s => {
+        const isActive = activeStoreFilter === s.id;
+        const cnt = orders.filter(o => o.tiendaId === s.id).length;
+        return `
+          <button type="button" onclick="setStoreFilter('${s.id}')"
+            class="pl-1.5 pr-3 py-1 rounded-lg text-xs font-bold shrink-0 transition border flex items-center gap-2 ${isActive ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-lineBrand hover:bg-slate-50'}">
+            ${renderStoreBadge(s, "sm")}
+            <span>${escapeHtml(s.nombre)}</span>
+            <span class="${isActive ? 'text-white/75' : 'text-slate-400'} font-mono text-[10.5px]">${cnt}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.innerHTML = allBtn + storeBtns;
+    }
+
+    function setStoreFilter(storeId) {
+      activeStoreFilter = storeId;
+      updateShiftUI();
+      renderStoreFilterPills();
+      renderOrders();
+    }
+
+    function setStatusFilter(st, btn) {
+      activeStatusFilter = st;
+      document.querySelectorAll(".status-btn").forEach(b => {
+        b.className = "status-btn px-3 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy transition";
+      });
+      btn.className = "status-btn px-3 py-1.5 rounded-md text-xs font-bold bg-navy text-white transition";
+      renderOrders();
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const isTabla = mode === "tabla";
+      document.getElementById("viewBtnTabla").className = isTabla
+        ? "px-2.5 py-1.5 rounded-md text-xs font-bold bg-navy text-white flex items-center gap-1.5 transition"
+        : "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy flex items-center gap-1.5 transition";
+      document.getElementById("viewBtnTarjetas").className = !isTabla
+        ? "px-2.5 py-1.5 rounded-md text-xs font-bold bg-navy text-white flex items-center gap-1.5 transition"
+        : "px-2.5 py-1.5 rounded-md text-xs font-semibold text-slateBrand hover:text-navy flex items-center gap-1.5 transition";
+      renderOrders();
+    }
+
+    function getOrderNumber(order) {
+      if (order.nro && Number(order.nro) > 0) return Number(order.nro);
+      const sameStore = orders.filter(x => x.tiendaId === order.tiendaId);
+      const idx = sameStore.findIndex(x => x.id === order.id);
+      return idx >= 0 ? (sameStore.length - idx) : 1;
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const visibleIds = getVisibleStores().map(s => s.id);
+      const shiftOrders = orders.filter(o => visibleIds.includes(o.tiendaId));
+
+      const allPendingShift = shiftOrders.filter(o => o.estado !== "despachado").length;
+      ["pendingBadgeDesk", "pendingBadgeMob"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = allPendingShift;
+        el.classList.toggle("hidden", allPendingShift === 0);
+      });
+
+      const byStore = activeStoreFilter === "todas"
+        ? shiftOrders
+        : shiftOrders.filter(o => o.tiendaId === activeStoreFilter);
+
+      const total = byStore.length;
+      const pend = byStore.filter(o => o.estado !== "despachado").length;
+      const montoSum = byStore.reduce((acc, o) => acc + (parseFloat(o.monto) || 0), 0);
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPendientes").textContent = pend;
+      document.getElementById("statDespachados").textContent = total - pend;
+      document.getElementById("statMontoTotal").textContent = `S/ ${montoSum.toFixed(2)}`;
+
+      const filtered = byStore.filter(o => {
+        const nroStr = String(getOrderNumber(o));
+        const matchSt = activeStatusFilter === "todos" || o.estado === activeStatusFilter;
+        const matchQ = !q ||
+          nroStr === q ||
+          (o.nombre && o.nombre.toLowerCase().includes(q)) ||
+          (o.dni && o.dni.includes(q)) ||
+          (o.celular && o.celular.includes(q)) ||
+          (o.direccion && o.direccion.toLowerCase().includes(q));
+        return matchSt && matchQ;
+      });
+
+      const tableWrap = document.getElementById("ordersTableWrapper");
+      const tableBody = document.getElementById("ordersTableBody");
+      const list = document.getElementById("ordersList");
+      const empty = document.getElementById("emptyState");
+
+      if (filtered.length === 0) {
+        if (tableWrap) tableWrap.classList.add("hidden");
+        if (list) list.classList.add("hidden");
+        if (tableBody) tableBody.innerHTML = "";
+        if (list) list.innerHTML = "";
+        if (empty) empty.classList.remove("hidden");
+        return;
+      }
+      if (empty) empty.classList.add("hidden");
+
+      if (viewMode === "tabla") {
+        tableWrap.classList.remove("hidden");
+        list.classList.add("hidden");
+
+        tableBody.innerHTML = filtered.map(o => {
+          const store = stores.find(s => s.id === o.tiendaId) || { nombre: o.tiendaNombre || "Tienda", primaryColor: "#0F172A", icon: "store" };
+          const isDone = o.estado === "despachado";
+          const hasGps = o.gps && o.gps.startsWith("http");
+          const nro = getOrderNumber(o);
+          const montoVal = (o.monto !== undefined && o.monto !== null) ? o.monto : "";
+
+          return `
+            <tr class="${isDone ? 'bg-slate-50/70 text-slateBrand' : 'hover:bg-slate-50/80'} transition">
+              <td class="py-3 px-3 text-center font-mono font-bold text-navy">${nro}</td>
+              <td class="py-3 px-3 font-mono text-[11px] text-slateBrand whitespace-nowrap">${escapeHtml(o.fecha)}</td>
+              <td class="py-3 px-3 font-mono font-semibold text-navy whitespace-nowrap">${escapeHtml(o.celular)}</td>
+              <td class="py-3 px-3">
+                <p class="font-bold text-navy leading-snug">${escapeHtml(o.nombre)}</p>
+                <div class="inline-flex items-center gap-1.5 mt-1">
+                  ${renderStoreBadge(store, "sm")}
+                  <span class="text-[11px] text-slateBrand font-semibold">${escapeHtml(store.nombre)}</span>
+                </div>
+              </td>
+              <td class="py-3 px-3 font-mono text-navy whitespace-nowrap">${escapeHtml(o.dni)}</td>
+              <td class="py-3 px-3 max-w-[240px]">
+                <p class="text-navy font-semibold truncate" title="${escapeHtml(o.direccion)}">${escapeHtml(o.direccion)}</p>
+                <p class="text-[11px] text-slateBrand truncate" title="${escapeHtml(o.referencia || '-')}">${escapeHtml(o.referencia || '-')}</p>
+                ${hasGps
+                  ? `<a href="${escapeHtml(o.gps)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-0.5 text-[11px] text-masBlue font-bold hover:underline">Ver mapa →</a>`
+                  : `<span class="text-[10.5px] text-slate-400">Sin GPS</span>`
+                }
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-1 bg-slate-50 border border-lineBrand rounded-lg px-2 py-1 focus-within:bg-white focus-within:border-masBlue">
+                  <span class="text-[11px] font-bold text-slateBrand">S/</span>
+                  <input type="number" step="0.50" min="0" value="${escapeHtml(montoVal)}" placeholder="0.00"
+                    onchange="updateOrderMonto('${o.id}', this.value)"
+                    class="w-16 bg-transparent font-mono font-semibold text-xs text-navy focus:outline-none">
+                </div>
+              </td>
+              <td class="py-3 px-3 text-center">
+                <button type="button" onclick="toggleOrderStatus('${o.id}')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border transition ${isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'}">
+                  <span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                  <span>${isDone ? 'Despachado' : 'Pendiente'}</span>
+                </button>
+              </td>
+              <td class="py-3 px-3.5 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="copyDeliveryText('${o.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-[11px] font-bold transition">
+                    Delivery
+                  </button>
+                  <button type="button" onclick="copyComanda('${o.id}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-[11px] font-bold transition">
+                    DNI
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+        return;
+      }
+
+      tableWrap.classList.add("hidden");
+      list.classList.remove("hidden");
+
+      list.innerHTML = filtered.map(o => {
+        const store = stores.find(s => s.id === o.tiendaId) || { nombre: o.tiendaNombre || "Tienda", primaryColor: "#0F172A", icon: "store" };
+        const isDone = o.estado === "despachado";
+        const hasGps = o.gps && o.gps.startsWith("http");
+        const nro = getOrderNumber(o);
+        const montoVal = (o.monto !== undefined && o.monto !== null) ? o.monto : "";
+
+        return `
+          <article class="panel-surface p-4 ${isDone ? 'opacity-75' : ''}">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="font-mono text-xs font-bold text-masBlue">#${nro}</span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-navy">
+                    ${renderStoreBadge(store, "sm")}
+                    ${escapeHtml(store.nombre)}
+                  </span>
+                  <span class="text-[11px] text-slateBrand font-mono">${escapeHtml(o.fecha)}</span>
+                </div>
+                <h3 class="text-[14px] font-bold text-navy">${escapeHtml(o.nombre)}</h3>
+                <p class="text-xs text-slateBrand font-mono mt-0.5">DNI ${escapeHtml(o.dni)} · Cel ${escapeHtml(o.celular)}</p>
+              </div>
+              <button type="button" onclick="toggleOrderStatus('${o.id}')"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border shrink-0 ${isDone ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">
+                <span class="w-1.5 h-1.5 rounded-full ${isDone ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                <span>${isDone ? 'Despachado' : 'Pendiente'}</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 text-xs">
+              <div>
+                <p class="mas-label text-slate-400">Dirección</p>
+                <p class="text-navy font-semibold mt-1">${escapeHtml(o.direccion)}</p>
+              </div>
+              <div>
+                <p class="mas-label text-slate-400">Referencia y GPS</p>
+                <p class="text-slateBrand font-medium mt-1">${escapeHtml(o.referencia || "-")}</p>
+                ${hasGps
+                  ? `<a href="${escapeHtml(o.gps)}" target="_blank" rel="noopener" class="inline-block mt-1 text-masBlue font-bold hover:underline">Abrir en Maps →</a>`
+                  : `<span class="inline-block mt-1 text-slate-400">GPS pendiente</span>`
+                }
+              </div>
+              <div>
+                <p class="mas-label text-slate-400 mb-1">Monto</p>
+                <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-lineBrand rounded-lg px-2.5 py-1 focus-within:bg-white focus-within:border-masBlue">
+                  <span class="text-xs font-bold text-slateBrand">S/</span>
+                  <input type="number" step="0.50" min="0" value="${escapeHtml(montoVal)}" placeholder="0.00"
+                    onchange="updateOrderMonto('${o.id}', this.value)"
+                    class="w-20 bg-transparent font-mono font-semibold text-sm text-navy focus:outline-none">
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+              <button type="button" onclick="copyDeliveryText('${o.id}')"
+                class="px-3.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition">
+                Copiar para delivery
+              </button>
+              <button type="button" onclick="copyComanda('${o.id}')"
+                class="px-3.5 py-1.5 rounded-lg bg-white border border-lineBrand hover:border-navy text-navy text-xs font-bold transition">
+                Copiar DNI + Nombre
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateOrderMonto(orderId, rawVal) {
+      const idx = orders.findIndex(x => x.id === orderId);
+      if (idx === -1) return;
+      const cleanVal = rawVal === "" ? "" : Number(rawVal).toFixed(2);
+      orders[idx].monto = cleanVal;
+      saveOrders();
+      renderOrders();
+
+      if (globalCfg.appsScriptUrl) {
+        fetch(globalCfg.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateMonto",
+            id: orders[idx].id,
+            tiendaId: orders[idx].tiendaId,
+            monto: cleanVal
+          })
+        }).catch(() => {});
+      }
+      showToast(cleanVal ? `Monto guardado: S/ ${cleanVal}` : "Monto limpiado");
+    }
+
+    function copyDeliveryText(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const store = stores.find(s => s.id === o.tiendaId);
+      const nro = getOrderNumber(o);
+      const lines = [
+        `🛵 *DELIVERY #${nro} — ${store ? store.nombre.toUpperCase() : "PEDIDO"}*`,
+        `👤 *Cliente:* ${o.nombre}`,
+        `📱 *Celular:* ${o.celular}`,
+        `🏠 *Dirección:* ${o.direccion}`,
+        `👀 *Referencia:* ${o.referencia || "-"}`,
+        `📍 *GPS:* ${o.gps}`
+      ];
+      if (o.monto && Number(o.monto) > 0) {
+        lines.push(`💰 *Monto:* S/ ${Number(o.monto).toFixed(2)}`);
+      }
+      copyTextToClipboard(lines.join("\n"));
+      showToast("Copiado para grupo de delivery");
+    }
+
+    function copyComanda(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      copyTextToClipboard(`${o.dni} - ${o.nombre} | Cel: ${o.celular}`);
+      showToast("DNI y nombre copiados");
+    }
+
+    function toggleOrderStatus(orderId) {
+      const idx = orders.findIndex(x => x.id === orderId);
+      if (idx === -1) return;
+      const newStatus = orders[idx].estado === "despachado" ? "pendiente" : "despachado";
+      orders[idx].estado = newStatus;
+      saveOrders();
+      updateShiftUI();
+      renderStoresGrid();
+      renderOrders();
+
+      if (globalCfg.appsScriptUrl) {
+        fetch(globalCfg.appsScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "updateStatus",
+            id: orders[idx].id,
+            tiendaId: orders[idx].tiendaId,
+            estado: newStatus
+          })
+        }).catch(() => {});
+      }
+      showToast(newStatus === "despachado" ? "Marcado como despachado" : "Movido a pendientes");
+    }
+
+    // =========================================================================
+    // 8. SINCRONIZACIÓN Y AJUSTES
+    // =========================================================================
+    async function syncAllFromSheets(silent = false) {
+      if (!globalCfg.appsScriptUrl) {
+        if (!silent) showToast("Configura tu URL en Ajustes");
+        return;
+      }
+      const btn = document.getElementById("btnSync");
+      const icon = document.getElementById("syncIcon");
+      btn.disabled = true;
+      icon.classList.add("spin-once");
+      try {
+        const sep = globalCfg.appsScriptUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${globalCfg.appsScriptUrl}${sep}action=getOrders&tienda=todas`);
+        const data = await res.json();
+        if (data && data.status === "ok") {
+          if (Array.isArray(data.stores) && data.stores.length > 0) {
+            stores = data.stores.map(s => {
+              const def = DEFAULT_STORES.find(d => d.id === s.id);
+              return { ...s, icon: s.icon || (def ? def.icon : getStoreIconKey(s)) };
+            });
+            saveStores();
+          }
+          if (Array.isArray(data.orders)) {
+            orders = data.orders;
+            saveOrders();
+          }
+          updateShiftUI();
+          renderStoresGrid();
+          renderStoreFilterPills();
+          renderOrders();
+          if (!silent) showToast(`Actualizado (${orders.length})`);
+        }
+      } catch (err) {
+        if (!silent) showToast("No se pudo actualizar");
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove("spin-once");
+      }
+    }
+
+    function openGlobalConfigModal() {
+      document.getElementById("cfgAppsScriptUrl").value = globalCfg.appsScriptUrl || "";
+      document.getElementById("cfgBaseChatUrl").value = globalCfg.baseChatUrl || "";
+      document.getElementById("globalConfigModal").classList.remove("hidden");
+    }
+
+    function closeGlobalConfigModal() {
+      document.getElementById("globalConfigModal").classList.add("hidden");
+    }
+
+    function saveGlobalConfig() {
+      globalCfg.appsScriptUrl = document.getElementById("cfgAppsScriptUrl").value.trim();
+      globalCfg.baseChatUrl = document.getElementById("cfgBaseChatUrl").value.trim();
+      localStorage.setItem("multitienda_global_cfg_v1", JSON.stringify(globalCfg));
+      closeGlobalConfigModal();
+      renderStoresGrid();
+      showToast("Ajustes guardados");
+      if (globalCfg.appsScriptUrl) syncAllFromSheets();
+    }
+
+    // =========================================================================
+    // 9. MI TURNO (BARRA LATERAL BLANCA CON ÍCONOS DE MARCA)
+    // =========================================================================
+    function openShiftModal() {
+      const list = document.getElementById("shiftStoresChecklist");
+      list.innerHTML = stores.map(s => {
+        const checked = assignedStoreIds.includes(s.id);
+        return `
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border ${checked ? 'border-masBlue bg-softBg' : 'border-lineBrand bg-white'} hover:bg-slate-50 cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderStoreBadge(s, "md")}
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-navy truncate">${escapeHtml(s.nombre)}</p>
+                <p class="text-[11px] font-medium text-slateBrand truncate">${escapeHtml(s.sucursal || "Principal")}</p>
+              </div>
+            </div>
+            <input type="checkbox" value="${escapeHtml(s.id)}" class="shift-cb w-4 h-4 accent-blue-600 rounded cursor-pointer" ${checked ? 'checked' : ''}>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("shiftModal").classList.remove("hidden");
+    }
+
+    function closeShiftModal() {
+      document.getElementById("shiftModal").classList.add("hidden");
+    }
+
+    function saveShiftSelection() {
+      const checked = Array.from(document.querySelectorAll(".shift-cb:checked")).map(cb => cb.value);
+      assignedStoreIds = (checked.length === stores.length) ? [] : checked;
+      localStorage.setItem("multitienda_assigned_v1", JSON.stringify(assignedStoreIds));
+      activeStoreFilter = "todas";
+      updateShiftUI();
+      renderStoresGrid();
+      renderStoreFilterPills();
+      renderOrders();
+      closeShiftModal();
+      showToast(assignedStoreIds.length > 0 ? `Turno aplicado (${assignedStoreIds.length})` : "Mostrando todas");
+    }
+
+    function clearShiftFilter() {
+      assignedStoreIds = [];
+      localStorage.setItem("multitienda_assigned_v1", JSON.stringify([]));
+      activeStoreFilter = "todas";
+      updateShiftUI();
+      renderStoresGrid();
+      renderStoreFilterPills();
+      renderOrders();
+      showToast("Mostrando todas");
+    }
+
+    function updateShiftUI() {
+      const visible = getVisibleStores();
+      const sidebarList = document.getElementById("sidebarShiftList");
+      const mobLabel = document.getElementById("btnShiftLabelMob");
+      const mobDot = document.getElementById("shiftDotMob");
+      const topBadge = document.getElementById("shiftBadgeTop");
+      const topBadgeText = document.getElementById("shiftBadgeTopText");
+
+      if (sidebarList) {
+        sidebarList.innerHTML = visible.map(s => {
+          const pend = orders.filter(o => o.tiendaId === s.id && o.estado !== "despachado").length;
+          const isSelected = activeStoreFilter === s.id;
+          return `
+            <button type="button" onclick="verPedidosDeTienda('${s.id}')"
+              class="w-full px-2 py-1.5 rounded-lg text-left text-[12px] flex items-center justify-between gap-2 transition ${isSelected ? 'bg-softBg text-masBlue font-bold' : 'text-navy font-semibold hover:bg-slate-50'}">
+              <span class="flex items-center gap-2.5 min-w-0">
+                ${renderStoreBadge(s, "md")}
+                <span class="truncate">${escapeHtml(s.nombre)}</span>
+              </span>
+              ${pend > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-mono font-bold shrink-0">${pend}</span>` : ''}
+            </button>
+          `;
+        }).join("");
+      }
+
+      if (assignedStoreIds.length > 0) {
+        mobLabel.textContent = `Turno (${visible.length})`;
+        mobDot.className = "w-1.5 h-1.5 rounded-full bg-masBlue";
+        if (topBadge && topBadgeText) {
+          topBadgeText.textContent = `Turno: ${visible.length} tienda${visible.length > 1 ? 's' : ''}`;
+          topBadge.classList.remove("hidden");
+        }
+      } else {
+        mobLabel.textContent = "Turno";
+        mobDot.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+        if (topBadge) topBadge.classList.add("hidden");
+      }
+    }
+
+    function loadAssignedStoreIds() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("multitienda_assigned_v1"));
+        return Array.isArray(saved) ? saved : [];
+      } catch (e) { return []; }
+    }
+
+    // =========================================================================
+    // 10. PERSISTENCIA Y UTILIDADES
+    // =========================================================================
+    function loadGlobalCfg() {
+      let saved = { appsScriptUrl: "", baseChatUrl: "" };
+      try { saved = JSON.parse(localStorage.getItem("multitienda_global_cfg_v1")) || saved; } catch (e) {}
+      return {
+        appsScriptUrl: HARDCODED_APPS_SCRIPT_URL || saved.appsScriptUrl || "",
+        baseChatUrl: HARDCODED_BASE_CHAT_URL || saved.baseChatUrl || ""
+      };
+    }
+
+    function loadStores() {
+      try {
+        const s = JSON.parse(localStorage.getItem("multitienda_stores_v1"));
+        if (Array.isArray(s) && s.length > 0) {
+          // Migrar colores oscuros antiguos si coinciden con los valores por defecto previos
+          return s.map(item => {
+            const def = DEFAULT_STORES.find(d => d.id === item.id);
+            const updated = { ...item };
+            if (!updated.icon && def) updated.icon = def.icon;
+            if (def && (updated.primaryColor === "#4A0707" || updated.primaryColor === "#4A0415")) {
+              updated.primaryColor = def.primaryColor;
+            }
+            return updated;
+          });
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STORES));
+    }
+
+    function saveStores() {
+      localStorage.setItem("multitienda_stores_v1", JSON.stringify(stores));
+    }
+
+    function loadOrders() {
+      try {
+        const o = JSON.parse(localStorage.getItem("multitienda_orders_v1"));
+        if (Array.isArray(o)) return o;
+      } catch (e) {}
+      return [
+        {
+          id: "PED-1001",
+          nro: 1,
+          fecha: "Hoy 19:20",
+          nombre: "María Fernanda Rojas",
+          dni: "72849103",
+          celular: "964821034",
+          direccion: "Jr. Rufino Echenique 215",
+          referencia: "Casa de 2 pisos crema, frente a la plaza",
+          gps: "https://maps.google.com/?q=-12.061600,-75.287600",
+          monto: "45.00",
+          estado: "pendiente",
+          tiendaId: "taypa-chupaca",
+          tiendaNombre: "Chifa Taypá - Chupaca"
+        }
+      ];
+    }
+
+    function saveOrders() {
+      localStorage.setItem("multitienda_orders_v1", JSON.stringify(orders));
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
