@@ -6,12 +6,11 @@
   <title>Hola, Michael — Gestión | MAS Digital</title>
 
   <!-- =================================================================== -->
-  <!-- 🔗 CONEXIÓN CON GOOGLE SHEETS (PEGA AQUÍ TU LINK DE APPS SCRIPT)    -->
+  <!-- 🔗 CONEXIÓN CON GOOGLE SHEETS (YA VINCULADO A TU APPS SCRIPT)       -->
   <!-- =================================================================== -->
   <script>
-    // 1. Pega aquí tu URL de Web App de Google Apps Script terminada en /exec
     window.APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
-    // 2. Opcional: URL de tu chat en GitHub Pages (se detecta sola si ambos archivos están juntos)
+    // Opcional: si dejas vacío "", detecta automáticamente delivery_chat.html en tu mismo GitHub Pages
     window.BASE_CHAT_URL = "";
   </script>
 
@@ -70,7 +69,7 @@
       background: var(--grad-vibrante);
     }
 
-    /* Botón primario único (Pill con degradado oficial pág. 21) */
+    /* Botón primario único (Pill con degradado oficial) */
     .btn-mas-primary {
       background: var(--grad-vibrante);
       color: #FFFFFF;
@@ -81,7 +80,7 @@
     .btn-mas-primary:hover { filter: brightness(1.06); }
     .btn-mas-primary:active { transform: scale(0.98); }
 
-    /* Etiqueta tipográfica oficial (Manual pág. 12) */
+    /* Etiqueta tipográfica oficial */
     .mas-label {
       font-weight: 800;
       font-size: 10px;
@@ -89,7 +88,7 @@
       letter-spacing: 0.14em;
     }
 
-    /* Superficie limpia tipo software profesional (sin sombras infladas ni bordes exagerados) */
+    /* Superficie limpia tipo software profesional */
     .panel-surface {
       background-color: #FFFFFF;
       border: 1px solid #E2E8F0;
@@ -173,7 +172,7 @@
     <!-- =================================================================== -->
     <aside class="hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:pt-[3px] bg-white border-r border-lineBrand z-30" style="width: 264px;">
 
-      <!-- Logotipo oficial MAS Digital sobre fondo blanco (Manual pág. 9) -->
+      <!-- Logotipo oficial MAS Digital sobre fondo blanco -->
       <div class="px-5 pt-6 pb-5 border-b border-lineBrand">
         <div class="flex items-center gap-2.5 select-none" aria-label="MAS Digital">
           <svg width="38" height="22" viewBox="0 0 79 44" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
@@ -335,7 +334,7 @@
       <!-- ================================================================= -->
       <main id="sectionPedidos" class="hidden flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 py-5 fade-in">
 
-        <!-- Tira compacta de indicadores (sobria, sin tarjetas infladas) -->
+        <!-- Tira compacta de indicadores -->
         <div class="panel-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-lineBrand mb-4 overflow-hidden">
           <div class="px-4 py-3.5">
             <span class="mas-label text-slate-400">Pedidos</span>
@@ -358,7 +357,7 @@
         <!-- Filtros de tiendas con íconos reconocibles -->
         <div id="storeFilterPills" class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar"></div>
 
-        <!-- Barra de herramientas: buscador, estado, vista y descarga Excel -->
+        <!-- Barra de herramientas: buscador, estado y vista -->
         <div class="flex flex-col lg:flex-row gap-2.5 mb-4">
           <div class="relative flex-1">
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -548,11 +547,6 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-navy mb-1">Enlace corto (opcional)</label>
-          <input type="url" id="stShortUrl" placeholder="https://tinyurl.com/..." class="field-input text-xs font-mono">
-        </div>
-
         <div class="flex items-center justify-end gap-2 pt-3 border-t border-lineBrand">
           <button type="button" onclick="closeStoreModal()" class="px-4 py-2 rounded-lg text-xs font-bold text-slateBrand hover:bg-slate-100 transition">Cancelar</button>
           <button type="submit" class="btn-mas-primary px-5 py-2 text-xs">Guardar cambios</button>
@@ -582,8 +576,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-navy mb-1">URL base del chat (GitHub Pages)</label>
-          <input type="url" id="cfgBaseChatUrl" placeholder="https://tuusuario.github.io/delivery/delivery_chat.html" class="field-input font-mono text-xs">
+          <label class="block text-xs font-bold text-navy mb-1">URL base del chat (opcional)</label>
+          <input type="url" id="cfgBaseChatUrl" placeholder="Se detecta sola (delivery_chat.html)" class="field-input font-mono text-xs">
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-lineBrand">
@@ -677,10 +671,9 @@
     // =========================================================================
     // 1. CONFIGURACIÓN Y CATÁLOGO CON COLORES E ÍCONOS DISTINTIVOS POR MARCA
     // =========================================================================
-    const HARDCODED_APPS_SCRIPT_URL = "";
+    const HARDCODED_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzTo45yb5NSruvcY7PP9IHXpH-Ba-TzWMqsmMUSPHVBMKUpWkiWbdqjZhkp8NbYHYq0/exec";
     const HARDCODED_BASE_CHAT_URL = "";
 
-    // Paleta optimizada para alta legibilidad sobre blanco manteniendo el ADN de cada marca
     const DEFAULT_STORES = [
       {
         id: "taypa-chupaca",
@@ -689,9 +682,9 @@
         sucursal: "Chupaca",
         hoja: "Taypa_Chupaca",
         whatsapp: "51999999999",
-        primaryColor: "#DC2626",   // Rojo Taypá vibrante
+        primaryColor: "#DC2626",
         secondaryColor: "#18181B",
-        accentColor: "#65A30D",    // Verde Bambú
+        accentColor: "#65A30D",
         icon: "bowl",
         logoUrl: "logos/taypa.png",
         lat: -12.0616,
@@ -704,7 +697,7 @@
         sucursal: "Pilcomayo",
         hoja: "Taypa_Pilcomayo",
         whatsapp: "51999999999",
-        primaryColor: "#B91C1C",   // Rojo Taypá profundo (diferencia visual rápida con Chupaca)
+        primaryColor: "#B91C1C",
         secondaryColor: "#18181B",
         accentColor: "#65A30D",
         icon: "bowl",
@@ -719,7 +712,7 @@
         sucursal: "Principal",
         hoja: "Inkay",
         whatsapp: "51999999999",
-        primaryColor: "#C2410C",   // Brasa / Leña cálida de alto contraste
+        primaryColor: "#C2410C",
         secondaryColor: "#431407",
         accentColor: "#EF4444",
         icon: "flame",
@@ -734,7 +727,7 @@
         sucursal: "Principal",
         hoja: "Dulce_King",
         whatsapp: "51999999999",
-        primaryColor: "#E11D48",   // Rojo cereza / Dulce King
+        primaryColor: "#E11D48",
         secondaryColor: "#9F1239",
         accentColor: "#FACC15",
         icon: "whisk",
@@ -749,7 +742,7 @@
         sucursal: "Huancayo",
         hoja: "El_Rey_Huancayo",
         whatsapp: "51999999999",
-        primaryColor: "#881337",   // Borgoña El Rey con corona dorada
+        primaryColor: "#881337",
         secondaryColor: "#4C0519",
         accentColor: "#F59E0B",
         icon: "crown",
@@ -764,7 +757,7 @@
         sucursal: "Tarma",
         hoja: "El_Rey_Tarma",
         whatsapp: "51999999999",
-        primaryColor: "#9D174D",   // Borgoña rubí para distinguir Tarma de Huancayo
+        primaryColor: "#9D174D",
         secondaryColor: "#4C0519",
         accentColor: "#F59E0B",
         icon: "crown",
@@ -788,7 +781,6 @@
       return filtered.length > 0 ? filtered : stores;
     }
 
-    // Inferir el ícono adecuado para cada tienda incluso si viene de Sheets
     function getStoreIconKey(store) {
       if (store.icon) return store.icon;
       const txt = ((store.id || "") + " " + (store.nombre || "")).toLowerCase();
@@ -799,28 +791,26 @@
       return "store";
     }
 
-    // Íconos vectoriales propios de cada marca para identificarlas de inmediato
     function getStoreSvgPath(iconKey) {
       switch (iconKey) {
-        case "bowl": // Chifa / Bowl con palillos
+        case "bowl":
           return `<path d="M4 13h16a8 8 0 01-16 0z" fill="currentColor" fill-opacity="0.22"/><path d="M4 13h16a8 8 0 01-16 0zM8 21h8M14 9l5-5M11 9l4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-        case "flame": // Inka'y (Pollos a la leña / Fuego)
+        case "flame":
           return `<path d="M12 3c.5 3.2-2.5 5-2.5 8 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.8-.3-1.5-.8-2.2 2.4 1.4 3.8 3.8 3.8 6.4A6.5 6.5 0 0111 21.5 6.5 6.5 0 015.5 15c0-3.6 2.8-6.4 4.5-9.5.6-1 1.4-1.9 2-2.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-        case "whisk": // Dulce King (Batidor / Repostería)
+        case "whisk":
           return `<path d="M4 20l5-5m0 0c2-2 5.5-7.5 8.5-9.5a2.8 2.8 0 014 4c-2 3-7.5 6.5-9.5 8.5m-3-3l3 3m0-7.5l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-        case "crown": // Pollería El Rey (Corona)
+        case "crown":
           return `<path d="M3 17l2-9 4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
-        default: // Tienda genérica
+        default:
           return `<path d="M4 10l1.5-5h13L20 10M5 10v9a1 1 0 001 1h12a1 1 0 001-1v-9M9 20v-5h6v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
     }
 
-    // Badge visual nítido de la tienda (usa el logo subido si existe, o su ícono de marca)
     function renderStoreBadge(store, size = "sm") {
       const iconKey = getStoreIconKey(store);
       const isCrown = iconKey === "crown";
       const bg = store.primaryColor || "#2563EB";
-      const fg = isCrown ? "#FDE047" : "#FFFFFF"; // Corona dorada sobre borgoña en El Rey
+      const fg = isCrown ? "#FDE047" : "#FFFFFF";
       const dim = size === "lg" ? "w-11 h-11 rounded-xl" : size === "md" ? "w-7 h-7 rounded-lg" : "w-5 h-5 rounded-md";
       const svgSize = size === "lg" ? "w-5 h-5" : size === "md" ? "w-4 h-4" : "w-3.5 h-3.5";
 
@@ -899,22 +889,26 @@
     }
 
     // =========================================================================
-    // 3. TIENDAS: TARJETAS LIMPIAS, WHATSAPP, ENLACES Y EXCEL DIRECTO
+    // 3. TIENDAS: ENLACES DIRECTOS (SIN ACORTADOR NI ANUNCIOS), WHATSAPP Y EXCEL
     // =========================================================================
-    function getStoreLongLink(storeId) {
+    function getStoreChatLink(storeId) {
       let base = (globalCfg.baseChatUrl || "").trim();
       if (!base) {
-        const currentUrl = window.location.href.split("?")[0].split("#")[0];
-        base = currentUrl.replace(/[^/]*$/, "delivery_chat.html");
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          const u = new URL(window.location.href);
+          let path = u.pathname;
+          if (/\.html?$/i.test(path)) {
+            path = path.replace(/[^/]*$/, "delivery_chat.html");
+          } else {
+            path = path.replace(/\/?$/, "/") + "delivery_chat.html";
+          }
+          base = u.origin + path;
+        } else {
+          base = "delivery_chat.html";
+        }
       }
       const sep = base.includes("?") ? "&" : "?";
       return `${base}${sep}tienda=${encodeURIComponent(storeId)}`;
-    }
-
-    function getStoreChatLink(storeId) {
-      const store = stores.find(s => s.id === storeId);
-      if (store && store.shortUrl && store.shortUrl.startsWith("http")) return store.shortUrl;
-      return getStoreLongLink(storeId);
     }
 
     function renderStoresGrid() {
@@ -924,7 +918,6 @@
 
       grid.innerHTML = visibleStores.map((s) => {
         const link = getStoreChatLink(s.id);
-        const hasShort = Boolean(s.shortUrl && s.shortUrl.startsWith("http"));
         const storeOrders = orders.filter(o => o.tiendaId === s.id);
         const pendCount = storeOrders.filter(o => o.estado !== "despachado").length;
         const iconKey = getStoreIconKey(s);
@@ -932,7 +925,6 @@
 
         return `
           <article class="panel-surface overflow-hidden flex flex-col justify-between hover:border-slate-300 transition">
-            <!-- Barra lateral superior fina con el color de marca -->
             <div class="h-[3px] w-full" style="background-color: ${s.primaryColor};"></div>
 
             <div class="p-4 flex-1 flex flex-col justify-between gap-3.5">
@@ -996,19 +988,15 @@
                 </div>
               </div>
 
-              <!-- Enlace del chat -->
+              <!-- Enlace directo del chat (sin acortadores ni publicidad) -->
               <div class="space-y-2">
-                <div class="flex items-center gap-1.5 bg-slate-50 border border-lineBrand rounded-lg px-2.5 py-1">
-                  <input type="text" readonly value="${escapeHtml(link)}"
-                    class="flex-1 bg-transparent text-[11px] font-mono ${hasShort ? 'text-masBlue font-semibold' : 'text-slateBrand'} focus:outline-none truncate">
-                  <button type="button" id="btnShort_${s.id}" onclick="shortenStoreLink('${s.id}')"
-                    class="px-2 py-1 rounded-md bg-white border border-lineBrand hover:border-masBlue text-[10.5px] font-bold text-navy shrink-0 transition">
-                    ${hasShort ? 'Renovar' : 'Acortar'}
-                  </button>
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-lineBrand rounded-lg px-2.5 py-1.5">
+                  <input type="text" readonly value="${escapeHtml(link)}" onclick="this.select()"
+                    class="flex-1 bg-transparent text-[11px] font-mono text-slateBrand focus:outline-none truncate">
                 </div>
 
-                <!-- Acciones: Copiar link, Abrir chat, Descargar Excel de esta tienda -->
-                <div class="flex items-center gap-1.5 pt-1">
+                <!-- Acciones: Copiar link directo, Abrir chat, Descargar Excel de esta tienda -->
+                <div class="flex items-center gap-1.5 pt-0.5">
                   <button type="button" onclick="copyStoreLink('${s.id}')"
                     class="flex-1 py-1.5 px-3 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-bold transition active:scale-[0.98]">
                     Copiar link
@@ -1033,7 +1021,7 @@
     }
 
     // =========================================================================
-    // 4. EXPORTACIÓN A EXCEL (.XLSX) POR CADA TIENDA CON TODOS LOS DATOS
+    // 4. EXPORTACIÓN A EXCEL (.XLSX) POR CADA TIENDA CON LINKS GPS CLICABLES
     // =========================================================================
     function buildExcelRowsForOrders(storeOrders, storeNameFallback) {
       const sorted = [...storeOrders].sort((a, b) => getOrderNumber(a) - getOrderNumber(b));
@@ -1087,18 +1075,29 @@
         ? XLSX.utils.json_to_sheet(rows, { header: headers })
         : XLSX.utils.aoa_to_sheet([headers]);
 
+      // Convertir los enlaces de Google Maps (columna I / índice 8) en hipervínculos reales clicables
+      rows.forEach((row, idx) => {
+        const gpsVal = String(row["Ubicación GPS"] || "");
+        if (gpsVal.startsWith("http://") || gpsVal.startsWith("https://")) {
+          const cellRef = XLSX.utils.encode_cell({ r: idx + 1, c: 8 });
+          if (ws[cellRef]) {
+            ws[cellRef].l = { Target: gpsVal, Tooltip: "Abrir ubicación en Google Maps" };
+          }
+        }
+      });
+
       ws["!cols"] = [
-        { wch: 6 },   // N°
-        { wch: 18 },  // Fecha
-        { wch: 24 },  // Tienda
-        { wch: 28 },  // Nombres y Apellidos
-        { wch: 12 },  // DNI
-        { wch: 13 },  // Celular
-        { wch: 34 },  // Dirección
-        { wch: 32 },  // Referencia
-        { wch: 38 },  // GPS
-        { wch: 13 },  // Monto
-        { wch: 14 }   // Estado
+        { wch: 6 },
+        { wch: 18 },
+        { wch: 24 },
+        { wch: 28 },
+        { wch: 12 },
+        { wch: 13 },
+        { wch: 34 },
+        { wch: 32 },
+        { wch: 44 },
+        { wch: 13 },
+        { wch: 14 }
       ];
       return ws;
     }
@@ -1145,7 +1144,6 @@
 
       if (typeof XLSX !== "undefined") {
         const wb = XLSX.utils.book_new();
-        // Una hoja por cada tienda visible + resumen general
         const allVisibleOrders = orders.filter(o => visibleStores.some(s => s.id === o.tiendaId));
         XLSX.utils.book_append_sheet(wb, createFormattedWorksheet(buildExcelRowsForOrders(allVisibleOrders, "")), "Todas_las_Tiendas");
 
@@ -1185,50 +1183,8 @@
     }
 
     // =========================================================================
-    // 5. ACORTAR LINKS, WHATSAPP Y LOGOS
+    // 5. WHATSAPP, LOGOS Y ENLACES DIRECTOS
     // =========================================================================
-    async function shortenStoreLink(storeId) {
-      const idx = stores.findIndex(x => x.id === storeId);
-      if (idx === -1) return;
-
-      if (!globalCfg.appsScriptUrl) {
-        showToast("Configura primero tu URL en Ajustes");
-        openGlobalConfigModal();
-        return;
-      }
-
-      const longUrl = getStoreLongLink(storeId);
-      if (!longUrl.startsWith("http://") && !longUrl.startsWith("https://")) {
-        showToast("Configura tu URL de GitHub Pages en Ajustes");
-        openGlobalConfigModal();
-        return;
-      }
-
-      const btn = document.getElementById("btnShort_" + storeId);
-      if (btn) { btn.disabled = true; btn.textContent = "..."; }
-
-      try {
-        const sep = globalCfg.appsScriptUrl.includes("?") ? "&" : "?";
-        const endpoint = `${globalCfg.appsScriptUrl}${sep}action=shortenUrl&tienda=${encodeURIComponent(storeId)}&url=${encodeURIComponent(longUrl)}`;
-        const res = await fetch(endpoint);
-        const data = await res.json();
-
-        if (data && data.status === "ok" && data.shortUrl) {
-          stores[idx].shortUrl = data.shortUrl;
-          saveStores();
-          renderStoresGrid();
-          copyTextToClipboard(data.shortUrl);
-          showToast("Enlace acortado y copiado");
-        } else {
-          showToast((data && data.message) ? data.message : "No se pudo acortar");
-          if (btn) { btn.disabled = false; btn.textContent = "Acortar"; }
-        }
-      } catch (err) {
-        showToast("Error al acortar el enlace");
-        if (btn) { btn.disabled = false; btn.textContent = "Acortar"; }
-      }
-    }
-
     function quickUploadStoreLogo(storeId, e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -1270,7 +1226,7 @@
 
     function copyStoreLink(storeId) {
       copyTextToClipboard(getStoreChatLink(storeId));
-      showToast("Enlace copiado");
+      showToast("Enlace directo copiado");
     }
 
     function normalizePeruWhatsapp(raw) {
@@ -1344,7 +1300,6 @@
         document.getElementById("stLogoUrl").value = s.logoUrl || "";
         document.getElementById("stLat").value = s.lat || -12.0651;
         document.getElementById("stLng").value = s.lng || -75.2049;
-        document.getElementById("stShortUrl").value = s.shortUrl || "";
       } else {
         document.getElementById("storeModalTitle").textContent = "Nueva tienda";
         document.getElementById("stOriginalId").value = "";
@@ -1354,7 +1309,6 @@
         document.getElementById("stAccent").value = "#F97316";
         document.getElementById("stLat").value = -12.0651;
         document.getElementById("stLng").value = -75.2049;
-        document.getElementById("stShortUrl").value = "";
       }
 
       updateLogoPreviewFromUrl();
@@ -1435,7 +1389,7 @@
         logoUrl: document.getElementById("stLogoUrl").value.trim(),
         lat: parseFloat(document.getElementById("stLat").value) || -12.0651,
         lng: parseFloat(document.getElementById("stLng").value) || -75.2049,
-        shortUrl: document.getElementById("stShortUrl").value.trim()
+        shortUrl: ""
       };
 
       const idx = stores.findIndex(x => x.id === (origId || cleanId));
@@ -1703,7 +1657,7 @@
                 <p class="text-slateBrand font-medium mt-1">${escapeHtml(o.referencia || "-")}</p>
                 ${hasGps
                   ? `<a href="${escapeHtml(o.gps)}" target="_blank" rel="noopener" class="inline-block mt-1 text-masBlue font-bold hover:underline">Abrir en Maps →</a>`
-                  : `<span class="inline-block mt-1 text-slate-400">GPS pendiente</span>`
+                  : `<span class="inline-block mt-1 text-slate-400">Sin GPS</span>`
                 }
               </div>
               <div>
@@ -1774,7 +1728,7 @@
         `📱 *Celular:* ${o.celular || "-"}`,
         `🏠 *Dirección:* ${o.direccion || "-"}`,
         `👀 *Referencia:* ${o.referencia || "-"}`,
-        `📍 *GPS:* ${o.gps || "Pendiente por WhatsApp"}`
+        `📍 *GPS:* ${o.gps || "-"}`
       ];
       if (o.monto && Number(o.monto) > 0) {
         lines.push(`💰 *Monto:* S/ ${Number(o.monto).toFixed(2)}`);
@@ -1883,7 +1837,7 @@
           if (Array.isArray(data.stores) && data.stores.length > 0) {
             stores = data.stores.map(s => {
               const def = DEFAULT_STORES.find(d => d.id === s.id);
-              return { ...s, icon: s.icon || (def ? def.icon : getStoreIconKey(s)) };
+              return { ...s, shortUrl: "", icon: s.icon || (def ? def.icon : getStoreIconKey(s)) };
             });
             saveStores();
           }
@@ -1926,7 +1880,7 @@
     }
 
     // =========================================================================
-    // 9. MI TURNO (BARRA LATERAL BLANCA CON ÍCONOS DE MARCA)
+    // 9. MI TURNO
     // =========================================================================
     function openShiftModal() {
       const list = document.getElementById("shiftStoresChecklist");
@@ -2038,10 +1992,9 @@
       try {
         const s = JSON.parse(localStorage.getItem("multitienda_stores_v1"));
         if (Array.isArray(s) && s.length > 0) {
-          // Migrar colores oscuros antiguos si coinciden con los valores por defecto previos
           return s.map(item => {
             const def = DEFAULT_STORES.find(d => d.id === item.id);
-            const updated = { ...item };
+            const updated = { ...item, shortUrl: "" };
             if (!updated.icon && def) updated.icon = def.icon;
             if (def && (updated.primaryColor === "#4A0707" || updated.primaryColor === "#4A0415")) {
               updated.primaryColor = def.primaryColor;
@@ -2062,23 +2015,7 @@
         const o = JSON.parse(localStorage.getItem("multitienda_orders_v1"));
         if (Array.isArray(o)) return o;
       } catch (e) {}
-      return [
-        {
-          id: "PED-1001",
-          nro: 1,
-          fecha: "Hoy 19:20",
-          nombre: "María Fernanda Rojas",
-          dni: "72849103",
-          celular: "964821034",
-          direccion: "Jr. Rufino Echenique 215",
-          referencia: "Casa de 2 pisos crema, frente a la plaza",
-          gps: "https://maps.google.com/?q=-12.061600,-75.287600",
-          monto: "45.00",
-          estado: "pendiente",
-          tiendaId: "taypa-chupaca",
-          tiendaNombre: "Chifa Taypá - Chupaca"
-        }
-      ];
+      return [];
     }
 
     function saveOrders() {
